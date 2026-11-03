@@ -2,6 +2,9 @@
 
 import { FileText } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
+import { AiBuilderButton } from "@/components/AiBuilderButton";
+import { AiEnhanceButton } from "@/components/AiEnhanceButton";
+import { AiRoastButton } from "@/components/AiRoastButton";
 import { DownloadButton } from "@/components/DownloadButton";
 import { ImportResumeButton } from "@/components/ImportResumeButton";
 import { MoreMenu } from "@/components/MoreMenu";
@@ -32,6 +35,9 @@ export function Toolbar() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ImportResumeButton />
+          <AiBuilderButton />
+          <AiEnhanceButton />
+          <AiRoastButton />
           <DownloadButton />
           <MoreMenu />
         </div>
