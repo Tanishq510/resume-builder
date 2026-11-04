@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "ai:dev": "cd ai-builder-service && .venv/bin/uvicorn app.main:app --reload --port 8000"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",

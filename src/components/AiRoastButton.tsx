@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Flame, Loader2 } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { RoastModal } from "@/components/aiBuilder/RoastModal";
+import { RoastLoadingModal } from "@/components/aiBuilder/RoastLoadingModal";
 import { RoastResult } from "@/types/aiBuilder";
 
 type Step =
@@ -62,6 +63,10 @@ export function AiRoastButton() {
         <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-md border border-red-200 bg-red-50 p-2.5 text-xs text-red-800 shadow-lg">
           {step.message}
         </div>
+      )}
+
+      {step.kind === "loading" && (
+        <RoastLoadingModal onClose={() => setStep({ kind: "idle" })} />
       )}
 
       {step.kind === "review" && (

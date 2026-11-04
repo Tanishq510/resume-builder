@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2, Wand2 } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { ReviewDiffModal } from "@/components/aiBuilder/ReviewDiffModal";
+import { EnhanceLoadingModal } from "@/components/aiBuilder/EnhanceLoadingModal";
 import { EnhanceResult } from "@/types/aiBuilder";
 
 type Step =
@@ -79,6 +80,10 @@ export function AiEnhanceButton() {
         <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-md border border-red-200 bg-red-50 p-2.5 text-xs text-red-800 shadow-lg">
           {step.message}
         </div>
+      )}
+
+      {step.kind === "loading" && (
+        <EnhanceLoadingModal onClose={() => setStep({ kind: "idle" })} />
       )}
 
       {step.kind === "review" && (

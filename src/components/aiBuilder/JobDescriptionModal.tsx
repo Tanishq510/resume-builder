@@ -1,10 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
+import { PipelineProgress } from "@/components/aiBuilder/PipelineProgress";
 
 const MIN_LENGTH = 50;
+
+const TAILOR_STEPS = [
+  "Reading the job description",
+  "Finding keyword gaps",
+  "Rewriting summary, bullets & skills",
+  "Fact-checking for accuracy",
+  "Finalizing your tailored resume",
+];
 
 export function JobDescriptionModal({
   onClose,
@@ -44,6 +53,8 @@ export function JobDescriptionModal({
         className="mt-4 w-full resize-none rounded-md border border-slate-300 p-3 text-sm text-slate-800 focus:border-slate-500 focus:outline-none disabled:opacity-60"
       />
 
+      {loading && <PipelineProgress steps={TAILOR_STEPS} />}
+
       {errorMessage && <p className="mt-2 text-sm text-red-600">{errorMessage}</p>}
 
       <div className="mt-4 flex justify-end gap-2">
@@ -61,7 +72,6 @@ export function JobDescriptionModal({
           disabled={loading || tooShort}
           className="flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading && <Loader2 size={15} className="animate-spin" />}
           {loading ? "Tailoring..." : "Tailor my resume"}
         </button>
       </div>

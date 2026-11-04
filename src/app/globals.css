@@ -18,6 +18,68 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+@keyframes pipeline-shimmer-sweep {
+  from { background-position: 160% 0; }
+  to { background-position: -160% 0; }
+}
+@keyframes pipeline-sparkle-travel {
+  from { top: 10px; opacity: 0.35; }
+  50% { opacity: 0.9; }
+  to { top: 86px; opacity: 0.35; }
+}
+@keyframes pipeline-dot-pulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.7; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+@keyframes roast-flame-sway {
+  0%, 100% { transform: rotate(-1.5deg) scaleY(1); }
+  50% { transform: rotate(1.5deg) scaleY(1.04); }
+}
+@keyframes roast-flame-flicker {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.08); filter: brightness(1.15); }
+}
+@keyframes roast-flame-pop {
+  0% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+
+.pipeline-shimmer {
+  background-image: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, 0.65) 50%, transparent 68%);
+  background-size: 220% 100%;
+  animation: pipeline-shimmer-sweep 2.6s linear infinite;
+}
+.pipeline-sparkle {
+  animation: pipeline-sparkle-travel 3.6s ease-in-out infinite alternate;
+}
+.pipeline-dot-active {
+  animation: pipeline-dot-pulse 1s ease-in-out infinite;
+}
+.roast-flame-wrap {
+  animation: roast-flame-sway 1.9s ease-in-out infinite;
+}
+.roast-flame-outer {
+  animation: roast-flame-flicker 2.6s ease-in-out infinite;
+}
+.roast-flame-inner {
+  animation: roast-flame-flicker 1.7s ease-in-out infinite reverse;
+}
+.roast-flame-new {
+  animation: roast-flame-pop 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-shimmer,
+  .pipeline-sparkle,
+  .pipeline-dot-active,
+  .roast-flame-wrap,
+  .roast-flame-outer,
+  .roast-flame-inner,
+  .roast-flame-new {
+    animation: none !important;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;
