@@ -13,7 +13,7 @@ const ENHANCE_STEPS = [
 
 export function EnhanceLoadingModal({ onClose }: { onClose: () => void }) {
   return (
-    <Modal onClose={onClose} labelledBy="ai-enhance-loading-title">
+    <Modal onClose={onClose} labelledBy="ai-enhance-loading-title" dismissible={false}>
       <div className="flex items-center gap-2">
         <Sparkles size={18} className="text-slate-900" />
         <h2 id="ai-enhance-loading-title" className="text-base font-semibold text-slate-900">

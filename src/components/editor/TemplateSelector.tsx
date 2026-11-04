@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { templateOptions } from "@/lib/templates";
 import { SectionCard } from "@/components/ui/SectionCard";
+import { AccentColorPicker } from "@/components/editor/AccentColorPicker";
 import { trackEvent } from "@/lib/analytics";
 
 export function TemplateSelector() {
@@ -30,12 +31,12 @@ export function TemplateSelector() {
               aria-pressed={isSelected}
               className={`relative rounded-md border p-3 text-left transition-colors ${
                 isSelected
-                  ? "border-slate-900 bg-slate-900/5"
+                  ? "border-blue-600 bg-blue-50/60"
                   : "border-slate-200 hover:border-slate-400"
               }`}
             >
               {isSelected && (
-                <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-white">
+                <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-white">
                   <Check size={11} />
                 </span>
               )}
@@ -49,6 +50,7 @@ export function TemplateSelector() {
           );
         })}
       </div>
+      <AccentColorPicker />
     </SectionCard>
   );
 }

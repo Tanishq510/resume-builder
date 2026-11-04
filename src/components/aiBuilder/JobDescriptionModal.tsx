@@ -32,7 +32,7 @@ export function JobDescriptionModal({
   const tooShort = value.trim().length < MIN_LENGTH;
 
   return (
-    <Modal onClose={onClose} labelledBy="ai-builder-title">
+    <Modal onClose={onClose} labelledBy="ai-builder-title" dismissible={!loading}>
       <div className="flex items-center gap-2">
         <Sparkles size={18} className="text-slate-900" />
         <h2 id="ai-builder-title" className="text-base font-semibold text-slate-900">

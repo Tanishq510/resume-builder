@@ -5,6 +5,7 @@ import { Plus, Trash2, X } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { Field, TextInput } from "@/components/ui/inputs";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EditableHeading } from "@/components/EditableHeading";
 import { useHighlightNewest } from "@/hooks/useHighlightNewest";
 import { useSectionHeading } from "@/hooks/useSectionHeading";
@@ -87,6 +88,7 @@ export function SkillsForm({
     skillGroups.map((g) => g.id)
   );
   const headingValue = useSectionHeading("skills");
+  const [pendingRemovalId, setPendingRemovalId] = useState<string | null>(null);
 
   return (
     <SectionCard
@@ -137,7 +139,7 @@ export function SkillsForm({
               {skillGroups.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => removeSkillGroup(group.id)}
+                  onClick={() => setPendingRemovalId(group.id)}
                   className="flex shrink-0 items-center gap-1 text-xs font-medium text-red-500 hover:text-red-700"
                 >
                   <Trash2 size={14} /> Remove
@@ -158,6 +160,18 @@ export function SkillsForm({
           </div>
         ))}
       </div>
+      {pendingRemovalId && (
+        <ConfirmDialog
+          title="Remove this skill group?"
+          body="This deletes the group name and every skill listed in it. There's no undo yet."
+          confirmLabel="Remove"
+          onConfirm={() => {
+            removeSkillGroup(pendingRemovalId);
+            setPendingRemovalId(null);
+          }}
+          onCancel={() => setPendingRemovalId(null)}
+        />
+      )}
     </SectionCard>
   );
 }

@@ -30,3 +30,19 @@ export const templateOptions: TemplateOption[] = [
 ];
 
 export const defaultTemplateId: TemplateId = "modern";
+
+/** Preset swatches offered in the accent color picker. Only Modern and
+ * Compact use an accent color — Classic and Minimal are deliberately
+ * monochrome and ignore this. */
+export const accentColorPresets: string[] = [
+  "#2563eb", // blue (Modern's original default)
+  "#4f46e5", // indigo (Compact's original default)
+  "#0d9488", // teal
+  "#059669", // emerald
+  "#d97706", // amber
+  "#e11d48", // rose
+  "#7c3aed", // violet
+  "#0f172a", // near-black / monochrome
+];
+
+export const defaultAccentColor = accentColorPresets[0];

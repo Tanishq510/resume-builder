@@ -42,6 +42,7 @@ export function DownloadButton() {
   const templateId = useResumeStore((s) => s.templateId);
   const sectionOrder = useResumeStore((s) => s.sectionOrder);
   const headingOverrides = useResumeStore((s) => s.headingOverrides);
+  const accentColor = useResumeStore((s) => s.accentColor);
   const [isGenerating, setIsGenerating] = useState(false);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -72,6 +73,7 @@ export function DownloadButton() {
           templateId={templateId}
           sectionOrder={sectionOrder}
           headingOverrides={headingOverrides}
+          accentColor={accentColor}
         />
       ).toBlob();
       downloadBlob(blob, `${baseFileName(resume.personalInfo.fullName)}-resume.pdf`);

@@ -9,10 +9,12 @@ export function EditableHeading({
   section,
   value,
   className,
+  style,
 }: {
   section: HeadingKey;
   value: string;
   className: string;
+  style?: React.CSSProperties;
 }) {
   const setHeadingOverride = useResumeStore((s) => s.setHeadingOverride);
   const [editing, setEditing] = useState(false);
@@ -44,7 +46,7 @@ export function EditableHeading({
 
   if (editing) {
     return (
-      <h2 className={className}>
+      <h2 className={className} style={style}>
         <input
           ref={inputRef}
           value={draft}
@@ -67,7 +69,7 @@ export function EditableHeading({
   }
 
   return (
-    <h2 className={`${className} group/heading`}>
+    <h2 className={`${className} group/heading`} style={style}>
       <span className="inline-flex max-w-full items-baseline gap-1.5">
         <button
           type="button"

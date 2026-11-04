@@ -6,7 +6,12 @@ import { RoastLoadingPanel } from "@/components/aiBuilder/RoastLoadingPanel";
 
 export function RoastLoadingModal({ onClose }: { onClose: () => void }) {
   return (
-    <Modal onClose={onClose} labelledBy="ai-roast-loading-title" maxWidthClassName="max-w-lg">
+    <Modal
+      onClose={onClose}
+      labelledBy="ai-roast-loading-title"
+      maxWidthClassName="max-w-lg"
+      dismissible={false}
+    >
       <div className="flex items-center gap-1.5 text-xs font-semibold uppercase text-orange-600">
         <Flame size={13} />
         AI Roast

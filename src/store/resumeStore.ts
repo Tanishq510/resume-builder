@@ -11,7 +11,7 @@ import {
   SkillGroup,
 } from "@/types/resume";
 import { emptyResume, sampleResume } from "@/lib/sampleData";
-import { TemplateId, defaultTemplateId } from "@/lib/templates";
+import { TemplateId, defaultTemplateId, defaultAccentColor } from "@/lib/templates";
 import { SectionId, defaultSectionOrder } from "@/lib/sections";
 import { ParsedResume } from "@/lib/resumeParser";
 import { HeadingKey } from "@/lib/sectionHeadings";
@@ -22,6 +22,8 @@ interface ResumeStore {
   resume: ResumeData;
   templateId: TemplateId;
   setTemplateId: (templateId: TemplateId) => void;
+  accentColor: string;
+  setAccentColor: (accentColor: string) => void;
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
 
   headingOverrides: Partial<Record<HeadingKey, string>>;
@@ -78,11 +80,15 @@ function mergePersonalInfo(
 export const useResumeStore = create<ResumeStore>()(
   persist(
     (set) => ({
-      resume: sampleResume,
-      isSamplePreview: true,
+      // New visitors start on a blank resume, not a stranger's — see FirstRunChoice,
+      // which is what used to silently default everyone into sampleResume here.
+      resume: emptyResume,
+      isSamplePreview: false,
       templateId: defaultTemplateId,
       sectionOrder: defaultSectionOrder,
       setTemplateId: (templateId) => set({ templateId }),
+      accentColor: defaultAccentColor,
+      setAccentColor: (accentColor) => set({ accentColor }),
 
       headingOverrides: {},
       setHeadingOverride: (key, text) =>

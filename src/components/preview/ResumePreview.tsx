@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { ResumeData } from "@/types/resume";
-import { TemplateId, defaultTemplateId } from "@/lib/templates";
+import { TemplateId, defaultTemplateId, defaultAccentColor } from "@/lib/templates";
 import { SectionId, defaultSectionOrder } from "@/lib/sections";
 import { previewVariants } from "@/components/preview/previewVariants";
 import { EditableHeading } from "@/components/EditableHeading";
@@ -17,11 +17,13 @@ export function ResumePreview({
   templateId = defaultTemplateId,
   sectionOrder = defaultSectionOrder,
   headingOverrides = {},
+  accentColor = defaultAccentColor,
 }: {
   resume: ResumeData;
   templateId?: TemplateId;
   sectionOrder?: SectionId[];
   headingOverrides?: Partial<Record<HeadingKey, string>>;
+  accentColor?: string;
 }) {
   const headings = resolveHeadings(headingOverrides);
   const {
@@ -34,6 +36,14 @@ export function ResumePreview({
     achievements,
   } = resume;
   const v = previewVariants[templateId];
+  const accentStyle = v.accentable ? { borderColor: accentColor } : undefined;
+  const accentTextStyle = v.accentable ? { color: accentColor } : undefined;
+  const sectionAccentStyle =
+    v.sectionAccentMode === "border-bottom"
+      ? { borderColor: accentColor }
+      : v.sectionAccentMode === "text"
+      ? { color: accentColor }
+      : undefined;
   const contactParts = [
     personalInfo.email,
     personalInfo.phone,
@@ -50,6 +60,7 @@ export function ResumePreview({
             section="experience"
             value={headings.experience}
             className={v.sectionTitleClass}
+            style={sectionAccentStyle}
           />
           <div className="space-y-3">
             {experience.map((exp) => (
@@ -89,6 +100,7 @@ export function ResumePreview({
             section="education"
             value={headings.education}
             className={v.sectionTitleClass}
+            style={sectionAccentStyle}
           />
           <div className="space-y-2">
             {education.map((edu) => (
@@ -122,6 +134,7 @@ export function ResumePreview({
               section="skills"
               value={headings.skills}
               className={v.sectionTitleClass}
+              style={sectionAccentStyle}
             />
             <div className="space-y-1">
               {groups.map((group) => (
@@ -144,6 +157,7 @@ export function ResumePreview({
             section="projects"
             value={headings.projects}
             className={v.sectionTitleClass}
+            style={sectionAccentStyle}
           />
           <div className="space-y-3">
             {projects.map((project) => (
@@ -179,6 +193,7 @@ export function ResumePreview({
             section="certificates"
             value={headings.certificates}
             className={v.sectionTitleClass}
+            style={sectionAccentStyle}
           />
           <div className="space-y-2">
             {certificates.map((cert) => (
@@ -207,6 +222,7 @@ export function ResumePreview({
             section="achievements"
             value={headings.achievements}
             className={v.sectionTitleClass}
+            style={sectionAccentStyle}
           />
           <ul className="list-disc space-y-0.5 pl-4">
             {achievements
@@ -227,10 +243,27 @@ export function ResumePreview({
       className={`mx-auto w-full max-w-[8.5in] bg-white text-slate-900 ${v.containerClass}`}
       style={{ fontFamily: v.fontFamily }}
     >
-      <header className={v.headerWrapClass}>
-        <p className={v.nameClass}>{personalInfo.fullName || "Your Name"}</p>
-        {personalInfo.jobTitle && (
-          <p className={v.jobTitleClass}>{personalInfo.jobTitle}</p>
+      <header className={v.headerWrapClass} style={accentStyle}>
+        {v.headerLayout === "inline" ? (
+          <p className={v.nameClass}>
+            {personalInfo.fullName || "Your Name"}
+            {personalInfo.jobTitle && (
+              <span className={`ml-2 ${v.jobTitleClass}`} style={accentTextStyle}>
+                — {personalInfo.jobTitle}
+              </span>
+            )}
+          </p>
+        ) : (
+          <>
+            <p className={v.nameClass}>
+              {personalInfo.fullName || "Your Name"}
+            </p>
+            {personalInfo.jobTitle && (
+              <p className={v.jobTitleClass} style={accentTextStyle}>
+                {personalInfo.jobTitle}
+              </p>
+            )}
+          </>
         )}
         {contactParts.length > 0 && (
           <p className={v.contactClass}>{contactParts.join("  |  ")}</p>
@@ -243,6 +276,7 @@ export function ResumePreview({
             section="summary"
             value={headings.summary}
             className={v.sectionTitleClass}
+            style={sectionAccentStyle}
           />
           <p className={v.paragraphClass}>{personalInfo.summary}</p>
         </section>

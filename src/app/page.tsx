@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { Check, TriangleAlert } from "lucide-react";
 import { useResumeStore, SectionId } from "@/store/resumeStore";
+import { usePageFit, PAGE_HEIGHT_PX } from "@/hooks/usePageFit";
 import { Toolbar } from "@/components/Toolbar";
-import { MobileNotice } from "@/components/MobileNotice";
 import { TemplateSelector } from "@/components/editor/TemplateSelector";
 import { PersonalInfoForm } from "@/components/editor/PersonalInfoForm";
 import { ExperienceForm } from "@/components/editor/ExperienceForm";
@@ -13,6 +15,7 @@ import { CertificatesForm } from "@/components/editor/CertificatesForm";
 import { AchievementsForm } from "@/components/editor/AchievementsForm";
 import { ReorderableSection } from "@/components/editor/ReorderableSection";
 import { ResumePreview } from "@/components/preview/ResumePreview";
+import { ResumeHealthMeter } from "@/components/ResumeHealthMeter";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Onboarding } from "@/components/onboarding/Onboarding";
 import { faqItems } from "@/lib/faq";
@@ -48,14 +51,37 @@ export default function Home() {
   const sectionOrder = useResumeStore((s) => s.sectionOrder);
   const reorderSections = useResumeStore((s) => s.reorderSections);
   const headingOverrides = useResumeStore((s) => s.headingOverrides);
+  const accentColor = useResumeStore((s) => s.accentColor);
+  const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
+  const { ref: previewRef, pageCount } = usePageFit<HTMLDivElement>();
 
   return (
     <div className="flex min-h-screen flex-col">
       <Onboarding />
-      <MobileNotice />
       <Toolbar />
+      <div className="mx-auto flex w-full max-w-[1400px] gap-1 px-4 pt-3 sm:px-6 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileView("edit")}
+          className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
+            mobileView === "edit" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"
+          }`}
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileView("preview")}
+          className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
+            mobileView === "preview" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"
+          }`}
+        >
+          Preview
+        </button>
+      </div>
       <main className="mx-auto grid w-full max-w-[1400px] flex-1 grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="space-y-5">
+        <div className={`space-y-5 ${mobileView === "edit" ? "block" : "hidden"} lg:block`}>
+          <ResumeHealthMeter />
           <TemplateSelector />
           <PersonalInfoForm />
           {sectionOrder.map((sectionId, index) => {
@@ -72,25 +98,66 @@ export default function Home() {
             );
           })}
         </div>
-        <div className="lg:sticky lg:top-20 lg:self-start">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div
+          className={`lg:sticky lg:top-20 lg:self-start ${
+            mobileView === "preview" ? "block" : "hidden"
+          } lg:block`}
+        >
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <span className="pt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
               Live preview
             </span>
-            <span className="text-xs text-slate-400">
-              Single column · standard headings · no tables or icons
-            </span>
+            <div className="flex flex-col items-end gap-1">
+              <span className="text-xs text-slate-400">
+                Single column · standard headings · no tables or icons
+              </span>
+              <span
+                className={`flex items-center gap-1 text-xs font-medium ${
+                  pageCount > 1 ? "text-amber-600" : "text-emerald-600"
+                }`}
+              >
+                {pageCount > 1 ? (
+                  <TriangleAlert size={12} />
+                ) : (
+                  <Check size={12} />
+                )}
+                {pageCount > 1
+                  ? `Spans ${pageCount} pages — trim to fit one`
+                  : "Fits on one page"}
+              </span>
+            </div>
           </div>
           <div
             data-tour="preview"
-            className="max-h-[calc(100vh-8.5rem)] overflow-y-auto rounded-lg border border-slate-200 bg-slate-100 p-4 shadow-inner"
+            // A multi-page resume is routinely taller than the viewport, and
+            // a `sticky` box with no scroll of its own just freezes — its
+            // overflow is pinned off-screen with no way to bring it into
+            // view. Scoping the scroll here (bounded height) is what lets
+            // you reach every page. It doesn't trap the page scroll: nothing
+            // sets `overscroll-behavior`, so the browser's default scroll
+            // chaining takes over the moment you hit this box's top/bottom.
+            className="max-h-[calc(100vh-9rem)] overflow-y-auto rounded-lg border border-slate-200 bg-slate-100 p-4 shadow-inner"
           >
-            <div className="shadow-md">
+            <div ref={previewRef} className="relative shadow-md">
+              {pageCount > 1 &&
+                Array.from({ length: pageCount - 1 }, (_, i) => (
+                  <div
+                    key={i}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-amber-400"
+                    style={{ top: PAGE_HEIGHT_PX * (i + 1) }}
+                  >
+                    <span className="absolute right-0 top-0 -translate-y-full whitespace-nowrap rounded-t bg-amber-400 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                      Page {i + 2}
+                    </span>
+                  </div>
+                ))}
               <ResumePreview
                 resume={resume}
                 templateId={templateId}
                 sectionOrder={sectionOrder}
                 headingOverrides={headingOverrides}
+                accentColor={accentColor}
               />
             </div>
           </div>

@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Upload, Loader2, CircleCheck, CircleAlert } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
+import { useOnboardingStore } from "@/store/onboardingStore";
 import { extractTextFromFile } from "@/lib/fileText";
-import { parseResumeText } from "@/lib/resumeParser";
+import { parseResumeText, type ParsedResume } from "@/lib/resumeParser";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 type Status =
   | { state: "idle" }
@@ -12,10 +14,29 @@ type Status =
   | { state: "success"; message: string }
   | { state: "error"; message: string };
 
+interface PendingImport {
+  fileName: string;
+  foundParts: string[];
+  parsed: ParsedResume;
+}
+
 export function ImportResumeButton() {
   const importResume = useResumeStore((s) => s.importResume);
+  const importRequested = useOnboardingStore((s) => s.importRequested);
+  const clearImportRequest = useOnboardingStore((s) => s.clearImportRequest);
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ state: "idle" });
+  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
+
+  // FirstRunChoice's "Upload my resume" option can't reach this component's own
+  // hidden <input> directly, so it flips this flag instead and we open the
+  // picker on its behalf.
+  useEffect(() => {
+    if (importRequested) {
+      inputRef.current?.click();
+      clearImportRequest();
+    }
+  }, [importRequested, clearImportRequest]);
 
   const flashStatus = (next: Status) => {
     setStatus(next);
@@ -48,22 +69,8 @@ export function ImportResumeButton() {
         return;
       }
 
-      const proceed = window.confirm(
-        `Import data from "${file.name}"? This will replace the section(s) found (${
-          foundParts.length ? foundParts.join(", ") : "contact details"
-        }) in your current resume.`
-      );
-      if (!proceed) {
-        flashStatus({ state: "idle" });
-        return;
-      }
-
-      importResume(parsed);
-      flashStatus({
-        state: "success",
-        message:
-          "Imported — review the fields below, extraction from PDFs/DOCX isn't always perfect.",
-      });
+      setStatus({ state: "idle" });
+      setPendingImport({ fileName: file.name, foundParts, parsed });
     } catch (err) {
       flashStatus({
         state: "error",
@@ -71,6 +78,17 @@ export function ImportResumeButton() {
           err instanceof Error ? err.message : "Couldn't read that file.",
       });
     }
+  };
+
+  const confirmImport = () => {
+    if (!pendingImport) return;
+    importResume(pendingImport.parsed);
+    setPendingImport(null);
+    flashStatus({
+      state: "success",
+      message:
+        "Imported — review the fields below, extraction from PDFs/DOCX isn't always perfect.",
+    });
   };
 
   return (
@@ -89,7 +107,7 @@ export function ImportResumeButton() {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        disabled={status.state === "loading"}
+        disabled={status.state === "loading" || pendingImport !== null}
         title="Upload an existing resume (PDF, DOCX, TXT, or MD) to prefill the form"
         className="flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
       >
@@ -117,6 +135,21 @@ export function ImportResumeButton() {
             <span>{status.message}</span>
           </div>
         </div>
+      )}
+
+      {pendingImport && (
+        <ConfirmDialog
+          title={`Import data from "${pendingImport.fileName}"?`}
+          body={`This will replace the section(s) found (${
+            pendingImport.foundParts.length
+              ? pendingImport.foundParts.join(", ")
+              : "contact details"
+          }) in your current resume.`}
+          confirmLabel="Import"
+          destructive={false}
+          onConfirm={confirmImport}
+          onCancel={() => setPendingImport(null)}
+        />
       )}
     </div>
   );

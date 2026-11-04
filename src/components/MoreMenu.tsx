@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CircleHelp, MoreVertical, Sparkles, Trash2 } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { useOnboardingStore } from "@/store/onboardingStore";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export function MoreMenu() {
   const loadSample = useResumeStore((s) => s.loadSample);
@@ -11,6 +12,7 @@ export function MoreMenu() {
   const isSamplePreview = useResumeStore((s) => s.isSamplePreview);
   const openOverview = useOnboardingStore((s) => s.openOverview);
   const [open, setOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<"sample" | "clear" | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,21 +33,22 @@ export function MoreMenu() {
 
   const handleLoadSample = () => {
     setOpen(false);
-    if (
-      isSamplePreview ||
-      window.confirm(
-        "Load sample data? This will overwrite your current resume with dummy content."
-      )
-    ) {
+    if (isSamplePreview) {
       loadSample();
+      return;
     }
+    setConfirmAction("sample");
   };
 
   const handleClear = () => {
     setOpen(false);
-    if (window.confirm("Clear all resume data? This can't be undone.")) {
-      clearAll();
-    }
+    setConfirmAction("clear");
+  };
+
+  const runConfirmedAction = () => {
+    if (confirmAction === "sample") loadSample();
+    if (confirmAction === "clear") clearAll();
+    setConfirmAction(null);
   };
 
   const handleAbout = () => {
@@ -102,6 +105,20 @@ export function MoreMenu() {
             <CircleHelp size={14} /> About &amp; tour
           </button>
         </div>
+      )}
+
+      {confirmAction && (
+        <ConfirmDialog
+          title={confirmAction === "sample" ? "Load sample data?" : "Clear all resume data?"}
+          body={
+            confirmAction === "sample"
+              ? "This will overwrite your current resume with dummy content."
+              : "This can't be undone."
+          }
+          confirmLabel={confirmAction === "sample" ? "Load sample" : "Clear all"}
+          onConfirm={runConfirmedAction}
+          onCancel={() => setConfirmAction(null)}
+        />
       )}
     </div>
   );

@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { Field, TextInput } from "@/components/ui/inputs";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { BulletListEditor } from "@/components/editor/BulletListEditor";
 import { EditableHeading } from "@/components/EditableHeading";
 import { useHighlightNewest } from "@/hooks/useHighlightNewest";
@@ -22,6 +24,7 @@ export function ExperienceForm({
     experience.map((e) => e.id)
   );
   const headingValue = useSectionHeading("experience");
+  const [pendingRemovalId, setPendingRemovalId] = useState<string | null>(null);
 
   return (
     <SectionCard
@@ -65,7 +68,7 @@ export function ExperienceForm({
               </span>
               <button
                 type="button"
-                onClick={() => removeExperience(exp.id)}
+                onClick={() => setPendingRemovalId(exp.id)}
                 className="flex items-center gap-1 text-xs font-medium text-red-500 hover:text-red-700"
               >
                 <Trash2 size={14} /> Remove
@@ -143,6 +146,18 @@ export function ExperienceForm({
           </div>
         ))}
       </div>
+      {pendingRemovalId && (
+        <ConfirmDialog
+          title="Remove this role?"
+          body="This deletes the company, dates, and all bullets for this role. There's no undo yet."
+          confirmLabel="Remove"
+          onConfirm={() => {
+            removeExperience(pendingRemovalId);
+            setPendingRemovalId(null);
+          }}
+          onCancel={() => setPendingRemovalId(null)}
+        />
+      )}
     </SectionCard>
   );
 }

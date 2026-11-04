@@ -20,12 +20,20 @@ export function FooterJoke() {
     return () => window.clearTimeout(id);
   }, []);
 
-  if (!joke) return null;
-
   return (
-    <p className="mt-4 flex items-start justify-center gap-1.5 text-center text-xs text-slate-400 sm:justify-start">
-      <Coffee size={13} className="mt-0.5 shrink-0" />
-      <span>{joke}</span>
+    <p
+      // min-h reserves the space before the joke is picked client-side (see
+      // the effect above), so popping it in never shifts the footer layout.
+      // line-clamp caps the content to the same reserved height no matter
+      // which joke gets picked.
+      className="mt-4 flex min-h-12 items-start justify-center gap-1.5 text-center text-xs text-slate-400 sm:justify-start"
+    >
+      {joke && (
+        <>
+          <Coffee size={13} className="mt-0.5 shrink-0" />
+          <span className="line-clamp-3">{joke}</span>
+        </>
+      )}
     </p>
   );
 }

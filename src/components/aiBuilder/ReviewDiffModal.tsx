@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { CircleCheck, ShieldCheck } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { ResumeData } from "@/types/resume";
 import { ResumeDraftResult } from "@/types/aiBuilder";
@@ -63,17 +63,23 @@ export function ReviewDiffModal({
           </div>
         )}
 
-        {result.notes.length > 0 && (
-          <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-              <TriangleAlert size={13} />
-              The AI caught and corrected these before showing you anything
+        {result.notes.length > 0 ? (
+          <div className="mt-3 rounded-md border border-emerald-200 bg-emerald-50 p-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+              <ShieldCheck size={13} />
+              Accuracy check — {result.notes.length} unsupported claim
+              {result.notes.length === 1 ? "" : "s"} corrected before you saw this
             </div>
-            <ul className="mt-1.5 space-y-1 text-xs text-amber-800">
+            <ul className="mt-1.5 space-y-1 text-xs text-emerald-800">
               {result.notes.map((note, i) => (
                 <li key={i}>• {note}</li>
               ))}
             </ul>
+          </div>
+        ) : (
+          <div className="mt-3 flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs font-medium text-slate-600">
+            <ShieldCheck size={13} className="text-emerald-600" />
+            Accuracy check passed — nothing needed correcting
           </div>
         )}
 

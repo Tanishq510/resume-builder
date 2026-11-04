@@ -1,12 +1,16 @@
 import { Fragment } from "react";
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { ResumeData } from "@/types/resume";
-import { TemplateId, defaultTemplateId } from "@/lib/templates";
+import { TemplateId, defaultTemplateId, defaultAccentColor } from "@/lib/templates";
 import { SectionId, defaultSectionOrder } from "@/lib/sections";
 import { PdfVariant, pdfVariants } from "@/components/pdf/pdfVariants";
 import { HeadingKey, resolveHeadings } from "@/lib/sectionHeadings";
 
-function createStyles(v: PdfVariant) {
+function createStyles(v: PdfVariant, userAccentColor: string) {
+  // Classic and Minimal are deliberately monochrome — only templates
+  // flagged `accentable` swap in the user's chosen color.
+  const accent = v.accentable ? userAccentColor : v.accentColor;
+  const jobTitleColor = v.accentable ? userAccentColor : v.jobTitle.color;
   return StyleSheet.create({
     page: {
       paddingTop: v.page.paddingVertical,
@@ -18,22 +22,32 @@ function createStyles(v: PdfVariant) {
     },
     header: {
       marginBottom: v.header.marginBottom,
+      paddingTop: v.header.paddingTop,
       paddingBottom: v.header.paddingBottom,
+      borderTopWidth: v.header.borderTop ? v.header.borderWidth : 0,
+      borderTopColor: accent,
       borderBottomWidth: v.header.borderBottom ? v.header.borderWidth : 0,
-      borderBottomColor: "#334155",
+      borderBottomColor: accent,
       alignItems: v.header.align,
     },
     name: {
       fontSize: v.name.fontSize,
       fontFamily: v.name.fontFamily,
       letterSpacing: v.name.letterSpacing,
+      textTransform: v.name.uppercase ? "uppercase" : "none",
       textAlign: v.header.textAlign,
+      color: "#0f172a",
+    },
+    jobTitleInline: {
+      fontSize: v.jobTitle.fontSize,
+      fontFamily: v.jobTitle.fontFamily,
+      color: jobTitleColor,
     },
     jobTitle: {
       fontSize: v.jobTitle.fontSize,
       fontFamily: v.jobTitle.fontFamily,
       marginTop: v.jobTitle.marginTop,
-      color: "#475569",
+      color: jobTitleColor,
       textAlign: v.header.textAlign,
     },
     contact: {
@@ -49,12 +63,13 @@ function createStyles(v: PdfVariant) {
       fontSize: v.sectionTitle.fontSize,
       fontFamily: v.sectionTitle.fontFamily,
       textTransform: v.sectionTitle.uppercase ? "uppercase" : "none",
+      textAlign: v.sectionTitle.textAlign,
       letterSpacing: v.sectionTitle.letterSpacing,
       marginBottom: v.sectionTitle.marginBottom,
-      paddingBottom: v.sectionTitle.borderBottom ? 2 : 0,
-      borderBottomWidth: v.sectionTitle.borderBottom ? 1 : 0,
-      borderBottomColor: "#94a3b8",
-      color: "#1e293b",
+      paddingBottom: v.sectionTitle.accentMode === "border-bottom" ? 3 : 0,
+      borderBottomWidth: v.sectionTitle.accentMode === "border-bottom" ? 1 : 0,
+      borderBottomColor: accent,
+      color: v.sectionTitle.accentMode === "text" ? accent : "#1e293b",
     },
     itemRow: {
       flexDirection: "row",
@@ -117,11 +132,13 @@ export function ResumeDocument({
   templateId = defaultTemplateId,
   sectionOrder = defaultSectionOrder,
   headingOverrides = {},
+  accentColor = defaultAccentColor,
 }: {
   resume: ResumeData;
   templateId?: TemplateId;
   sectionOrder?: SectionId[];
   headingOverrides?: Partial<Record<HeadingKey, string>>;
+  accentColor?: string;
 }) {
   const {
     personalInfo,
@@ -133,7 +150,7 @@ export function ResumeDocument({
     achievements,
   } = resume;
   const variant = pdfVariants[templateId];
-  const styles = createStyles(variant);
+  const styles = createStyles(variant, accentColor);
   const headings = resolveHeadings(headingOverrides);
   const contactParts = [
     personalInfo.email,
@@ -282,9 +299,25 @@ export function ResumeDocument({
     >
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.name}>{personalInfo.fullName || "Your Name"}</Text>
-          {!!personalInfo.jobTitle && (
-            <Text style={styles.jobTitle}>{personalInfo.jobTitle}</Text>
+          {variant.headerLayout === "inline" ? (
+            <Text style={styles.name}>
+              {personalInfo.fullName || "Your Name"}
+              {!!personalInfo.jobTitle && (
+                <Text style={styles.jobTitleInline}>
+                  {"  —  "}
+                  {personalInfo.jobTitle}
+                </Text>
+              )}
+            </Text>
+          ) : (
+            <>
+              <Text style={styles.name}>
+                {personalInfo.fullName || "Your Name"}
+              </Text>
+              {!!personalInfo.jobTitle && (
+                <Text style={styles.jobTitle}>{personalInfo.jobTitle}</Text>
+              )}
+            </>
           )}
           {contactParts.length > 0 && (
             <Text style={styles.contact}>{contactParts.join("   |   ")}</Text>

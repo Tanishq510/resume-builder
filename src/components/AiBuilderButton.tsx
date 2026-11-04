@@ -13,7 +13,13 @@ type Step =
   | { kind: "loading"; jobDescription: string }
   | { kind: "review"; result: JobTailorResult };
 
-export function AiBuilderButton() {
+export function AiBuilderButton({
+  asMenuItem = false,
+  onTriggered,
+}: {
+  asMenuItem?: boolean;
+  onTriggered?: () => void;
+} = {}) {
   const resume = useResumeStore((s) => s.resume);
   const updatePersonalInfo = useResumeStore((s) => s.updatePersonalInfo);
   const updateExperience = useResumeStore((s) => s.updateExperience);
@@ -58,17 +64,39 @@ export function AiBuilderButton() {
     setStep({ kind: "closed" });
   };
 
+  const open = () => {
+    onTriggered?.();
+    setStep({ kind: "input" });
+  };
+
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setStep({ kind: "input" })}
-        title="Tailor your resume to a job description using AI"
-        className="flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-      >
-        <Sparkles size={15} />
-        AI Builder
-      </button>
+      {asMenuItem ? (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={open}
+          className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left hover:bg-slate-50"
+        >
+          <Sparkles size={15} className="mt-0.5 shrink-0 text-blue-600" />
+          <span>
+            <span className="block text-sm font-medium text-slate-900">Tailor to a job</span>
+            <span className="block text-xs text-slate-500">
+              Paste a job description, get a tailored rewrite
+            </span>
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={open}
+          title="Tailor your resume to a job description using AI"
+          className="flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          <Sparkles size={15} />
+          AI Builder
+        </button>
+      )}
 
       {step.kind === "input" && (
         <JobDescriptionModal
