@@ -1,6 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import { useResumeStore, SectionId } from "@/store/resumeStore";
+import { CloudResumeLoader } from "@/components/cloud/CloudResumeLoader";
 import { Toolbar } from "@/components/Toolbar";
 import { MobileNotice } from "@/components/MobileNotice";
 import { TemplateSelector } from "@/components/editor/TemplateSelector";
@@ -51,6 +53,9 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Suspense fallback={null}>
+        <CloudResumeLoader />
+      </Suspense>
       <Onboarding />
       <MobileNotice />
       <Toolbar />

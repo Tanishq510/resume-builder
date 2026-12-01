@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { v4 as uuid } from "uuid";
 import {
   CertificateEntry,
@@ -15,8 +15,27 @@ import { TemplateId, defaultTemplateId } from "@/lib/templates";
 import { SectionId, defaultSectionOrder } from "@/lib/sections";
 import { ParsedResume } from "@/lib/resumeParser";
 import { HeadingKey } from "@/lib/sectionHeadings";
+import {
+  conditionalStorage,
+  setPersistenceMode,
+} from "@/store/localStoragePersistence";
 
 export type { SectionId } from "@/lib/sections";
+
+export type SyncStatus = "idle" | "saving" | "saved" | "error";
+
+// The subset of a `resumes` table row the store needs to start editing a
+// cloud resume. Kept local (not imported from resumeApi.ts) so the store
+// stays a pure consumer of plain data, with no dependency on the Supabase
+// client module.
+export interface CloudResumeRow {
+  id: string;
+  title: string;
+  template_id: TemplateId;
+  section_order: SectionId[];
+  heading_overrides: Partial<Record<HeadingKey, string>>;
+  data: ResumeData;
+}
 
 interface ResumeStore {
   resume: ResumeData;
@@ -59,6 +78,19 @@ interface ResumeStore {
   loadSample: () => void;
   clearAll: () => void;
   importResume: (parsed: ParsedResume) => void;
+
+  // Cloud resume mode: null means "editing the anonymous local draft"
+  // (today's behavior, unchanged). Non-null means the store's resume/
+  // templateId/sectionOrder/headingOverrides fields hold a signed-in user's
+  // cloud resume instead, and local persistence for them is suspended (see
+  // localStoragePersistence.ts) so the anonymous draft underneath is never
+  // overwritten.
+  activeResumeId: string | null;
+  activeResumeTitle: string | null;
+  syncStatus: SyncStatus;
+  setSyncStatus: (status: SyncStatus) => void;
+  loadCloudResume: (row: CloudResumeRow) => void;
+  exitCloudResume: () => void;
 }
 
 function mergePersonalInfo(
@@ -77,12 +109,40 @@ function mergePersonalInfo(
 
 export const useResumeStore = create<ResumeStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       resume: sampleResume,
       isSamplePreview: true,
       templateId: defaultTemplateId,
       sectionOrder: defaultSectionOrder,
       setTemplateId: (templateId) => set({ templateId }),
+
+      activeResumeId: null,
+      activeResumeTitle: null,
+      syncStatus: "idle",
+      setSyncStatus: (status) => set({ syncStatus: status }),
+
+      loadCloudResume: (row) => {
+        setPersistenceMode("disabled");
+        set({
+          resume: row.data,
+          templateId: row.template_id,
+          sectionOrder: row.section_order,
+          headingOverrides: row.heading_overrides,
+          activeResumeId: row.id,
+          activeResumeTitle: row.title,
+          isSamplePreview: false,
+          syncStatus: "idle",
+        });
+      },
+
+      exitCloudResume: () => {
+        if (!get().activeResumeId) return;
+        setPersistenceMode("local");
+        set({ activeResumeId: null, activeResumeTitle: null, syncStatus: "idle" });
+        // Re-read the anonymous draft back from localStorage, since the
+        // in-memory fields currently hold the cloud resume we just left.
+        void useResumeStore.persist.rehydrate();
+      },
 
       headingOverrides: {},
       setHeadingOverride: (key, text) =>
@@ -360,7 +420,17 @@ export const useResumeStore = create<ResumeStore>()(
     }),
     {
       name: "ats-resume-builder-data",
-      version: 3,
+      version: 4,
+      storage: createJSONStorage(() => conditionalStorage),
+      // Never persist cloud-mode fields; a freshly loaded anonymous session
+      // always starts in local mode with no active cloud resume.
+      partialize: (state) => ({
+        resume: state.resume,
+        isSamplePreview: state.isSamplePreview,
+        templateId: state.templateId,
+        sectionOrder: state.sectionOrder,
+        headingOverrides: state.headingOverrides,
+      }),
       migrate: (persistedState) => {
         const state = persistedState as {
           resume?: {
@@ -370,7 +440,13 @@ export const useResumeStore = create<ResumeStore>()(
           };
           sectionOrder?: SectionId[];
           headingOverrides?: Partial<Record<HeadingKey, string>>;
+          activeResumeId?: string | null;
+          activeResumeTitle?: string | null;
+          syncStatus?: SyncStatus;
         };
+        if (state.activeResumeId === undefined) state.activeResumeId = null;
+        if (state.activeResumeTitle === undefined) state.activeResumeTitle = null;
+        if (state.syncStatus === undefined) state.syncStatus = "idle";
         const resume = state.resume;
         if (resume) {
           if (

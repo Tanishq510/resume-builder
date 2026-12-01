@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { Footer } from "@/components/Footer";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { CloudImportPrompt } from "@/components/auth/CloudImportPrompt";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = "G-ZFEQLB8PK5";
@@ -133,8 +135,11 @@ export default function RootLayout({
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
-        {children}
-        <Footer />
+        <AuthProvider>
+          <CloudImportPrompt />
+          {children}
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

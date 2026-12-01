@@ -1,15 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleHelp, MoreVertical, Sparkles, Trash2 } from "lucide-react";
+import Link from "next/link";
+import {
+  CircleHelp,
+  LogIn,
+  LogOut,
+  MoreVertical,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { useOnboardingStore } from "@/store/onboardingStore";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { signOutAction } from "@/app/actions/auth";
 
 export function MoreMenu() {
   const loadSample = useResumeStore((s) => s.loadSample);
   const clearAll = useResumeStore((s) => s.clearAll);
   const isSamplePreview = useResumeStore((s) => s.isSamplePreview);
   const openOverview = useOnboardingStore((s) => s.openOverview);
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -101,6 +112,37 @@ export function MoreMenu() {
           >
             <CircleHelp size={14} /> About &amp; tour
           </button>
+          <div className="my-1 border-t border-slate-100" />
+          {user ? (
+            <>
+              <Link
+                href="/dashboard"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+              >
+                <LogIn size={14} /> My Resumes
+              </Link>
+              <form action={signOutAction}>
+                <button
+                  type="submit"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                >
+                  <LogOut size={14} /> Sign out
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <LogIn size={14} /> Sign in
+            </Link>
+          )}
         </div>
       )}
     </div>
