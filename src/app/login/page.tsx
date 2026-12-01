@@ -23,7 +23,12 @@ export default function LoginPage() {
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        // No query string here deliberately: Supabase's redirect URL
+        // allow-list does an exact match including query params for
+        // non-wildcard entries, and the allow-list only has the bare
+        // "/auth/callback" path. The callback route already defaults to
+        // /dashboard when no "next" param is present.
+        redirectTo: `${window.location.origin}/auth/callback`,
       },
     });
   }
