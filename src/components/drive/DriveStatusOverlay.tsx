@@ -19,8 +19,8 @@ export function DriveStatusOverlay({
   onRetry: () => void;
 }) {
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-xs rounded-xl bg-white p-6 text-center shadow-2xl">
+    <div className="animate-overlay-fade fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
+      <div className="animate-overlay-pop w-full max-w-xs rounded-xl bg-white p-6 text-center shadow-2xl">
         {(state.kind === "connecting" || state.kind === "uploading") && (
           <>
             <Loader2 size={28} className="mx-auto animate-spin text-slate-500" />

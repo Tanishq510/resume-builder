@@ -90,12 +90,12 @@ export function DialogProvider({ children }: { children: ReactNode }) {
       {children}
       {isOpen && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+          className="animate-overlay-fade fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
           onClick={() => settle(state.kind === "prompt" ? null : false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl"
+            className="animate-overlay-pop w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl"
           >
             <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
             {message && (

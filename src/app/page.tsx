@@ -59,7 +59,7 @@ export default function Home() {
         <CloudResumeLoader />
       </Suspense>
       {cloudResumeLoading && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-white">
+        <div className="animate-overlay-fade fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-white">
           <Loader2 size={28} className="animate-spin text-slate-400" />
           <p className="text-sm text-slate-500">Loading your resume…</p>
         </div>

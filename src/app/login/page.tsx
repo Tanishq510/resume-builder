@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
+import { GoogleIcon } from "@/components/auth/GoogleIcon";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -16,6 +18,20 @@ export default function LoginPage() {
       router.replace("/dashboard");
     }
   }, [loading, user, router]);
+
+  // If the user backs out of the Google OAuth screen (or cancels it), the
+  // browser can restore this page from the back/forward cache exactly as it
+  // was frozen — including signingIn still stuck "true", which would leave
+  // the button disabled and the page looking unresponsive. A bfcache
+  // restore fires "pageshow" with persisted:true (no normal mount/effect
+  // re-run happens), so that's the one reliable place to reset local state.
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) setSigningIn(false);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   async function handleGoogleSignIn() {
     setSigningIn(true);
@@ -35,6 +51,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4">
+      {signingIn && <AuthTransitionOverlay message="Redirecting to Google…" />}
       <div className="w-full max-w-sm rounded-xl border border-gray-200 p-8 text-center">
         <h1 className="text-xl font-semibold text-gray-900">
           Sign in to save your resumes
@@ -47,8 +64,9 @@ export default function LoginPage() {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={signingIn}
-          className="mt-6 w-full rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-50"
+          className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-50"
         >
+          <GoogleIcon size={18} />
           {signingIn ? "Redirecting…" : "Continue with Google"}
         </button>
         <Link

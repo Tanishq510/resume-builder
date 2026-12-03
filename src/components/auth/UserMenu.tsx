@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, FileText, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
 import { useResumeStore } from "@/store/resumeStore";
 import { createClient } from "@/lib/supabase/client";
 
@@ -53,6 +54,10 @@ export function UserMenu() {
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  if (signingOut) {
+    return <AuthTransitionOverlay message="Signing out…" />;
+  }
 
   if (loading) {
     return (
