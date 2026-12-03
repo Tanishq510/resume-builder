@@ -29,9 +29,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getUser().then(({ data }) => {
+    // getSession() reads the session from local storage/cookies without a
+    // network round-trip, so the initial signed-in state paints immediately
+    // instead of waiting on a server call. Anything security-sensitive is
+    // still gated by a server-side getUser() call (see dashboard/page.tsx),
+    // which does verify against Supabase — this is purely for fast UI paint.
+    supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
-      setUser(data.user);
+      setUser(data.session?.user ?? null);
       setLoading(false);
     });
 

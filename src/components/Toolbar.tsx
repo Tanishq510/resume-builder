@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { FileText } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { UserMenu } from "@/components/auth/UserMenu";
 import { DownloadButton } from "@/components/DownloadButton";
 import { ImportResumeButton } from "@/components/ImportResumeButton";
 import { MoreMenu } from "@/components/MoreMenu";
@@ -20,7 +19,6 @@ export function Toolbar() {
   const activeResumeId = useResumeStore((s) => s.activeResumeId);
   const activeResumeTitle = useResumeStore((s) => s.activeResumeTitle);
   const syncStatus = useResumeStore((s) => s.syncStatus);
-  const { user } = useAuth();
 
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -41,10 +39,7 @@ export function Toolbar() {
             {activeResumeId ? (
               <p className="text-xs text-slate-500">
                 {activeResumeTitle ?? "Untitled Resume"} ·{" "}
-                {SYNC_STATUS_LABEL[syncStatus]} ·{" "}
-                <Link href="/dashboard" className="underline underline-offset-2">
-                  My Resumes
-                </Link>
+                {SYNC_STATUS_LABEL[syncStatus]}
               </p>
             ) : (
               <p className="text-xs text-slate-500">
@@ -56,23 +51,8 @@ export function Toolbar() {
         <div className="flex flex-wrap items-center gap-2">
           <ImportResumeButton />
           <DownloadButton />
-          {!activeResumeId &&
-            (user ? (
-              <Link
-                href="/dashboard"
-                className="rounded-md border border-slate-300 px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                My Resumes
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="rounded-md border border-slate-300 px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Sign in
-              </Link>
-            ))}
           <MoreMenu />
+          <UserMenu />
         </div>
       </div>
     </header>

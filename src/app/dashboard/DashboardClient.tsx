@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { FilePlus2, FileText, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import {
   createResume,
   deleteResume,
@@ -11,8 +12,98 @@ import {
 } from "@/lib/cloud/resumeApi";
 import { emptyResume } from "@/lib/sampleData";
 import { defaultSectionOrder } from "@/lib/sections";
-import { defaultTemplateId } from "@/lib/templates";
-import { signOutAction } from "@/app/actions/auth";
+import { defaultTemplateId, templateOptions, type TemplateId } from "@/lib/templates";
+import { UserMenu } from "@/components/auth/UserMenu";
+
+const TEMPLATE_COLOR: Record<TemplateId, string> = {
+  modern: "bg-indigo-500",
+  classic: "bg-amber-500",
+  minimal: "bg-slate-400",
+  compact: "bg-emerald-500",
+};
+
+const TEMPLATE_NAME: Record<TemplateId, string> = Object.fromEntries(
+  templateOptions.map((t) => [t.id, t.name])
+) as Record<TemplateId, string>;
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function CardMenu({
+  onRename,
+  onDelete,
+  disabled,
+}: {
+  onRename: () => void;
+  onDelete: () => void;
+  disabled: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("mousedown", onClick);
+    return () => window.removeEventListener("mousedown", onClick);
+  }, [open]);
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((o) => !o);
+        }}
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Resume actions"
+        className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+      >
+        <MoreHorizontal size={16} />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          onClick={(e) => e.stopPropagation()}
+          className="absolute right-0 top-full z-20 mt-1 w-36 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onRename();
+            }}
+            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-slate-700 hover:bg-slate-50"
+          >
+            <Pencil size={13} /> Rename
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onDelete();
+            }}
+            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-red-600 hover:bg-red-50"
+          >
+            <Trash2 size={13} /> Delete
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function DashboardClient({
   initialResumes,
@@ -73,73 +164,73 @@ export function DashboardClient({
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">My Resumes</h1>
-        <form action={signOutAction}>
+    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold text-slate-900">My Resumes</h1>
+        <div className="flex items-center gap-3">
           <button
-            type="submit"
-            className="text-sm text-gray-500 underline-offset-2 hover:underline"
+            type="button"
+            onClick={handleCreate}
+            disabled={creating}
+            className="flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
           >
-            Sign out
+            <FilePlus2 size={15} />
+            {creating ? "Creating…" : "New resume"}
           </button>
-        </form>
+          <UserMenu />
+        </div>
       </div>
 
-      <button
-        type="button"
-        onClick={handleCreate}
-        disabled={creating}
-        className="mt-6 w-full rounded-md border border-dashed border-gray-300 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-      >
-        {creating ? "Creating…" : "+ New resume"}
-      </button>
-
       {resumes.length === 0 ? (
-        <p className="mt-6 text-sm text-gray-500">
-          No saved resumes yet. Create one above, or go back to{" "}
-          <Link href="/" className="underline underline-offset-2">
-            the editor
-          </Link>{" "}
-          and save your draft from there.
-        </p>
+        <div className="mt-10 flex flex-col items-center rounded-xl border border-dashed border-slate-300 px-6 py-16 text-center">
+          <FileText size={32} className="text-slate-300" />
+          <h2 className="mt-4 text-sm font-semibold text-slate-900">
+            No saved resumes yet
+          </h2>
+          <p className="mt-1 max-w-sm text-sm text-slate-500">
+            Create your first resume, or go back to{" "}
+            <Link href="/" className="underline underline-offset-2">
+              the editor
+            </Link>{" "}
+            and save your current draft from there.
+          </p>
+          <button
+            type="button"
+            onClick={handleCreate}
+            disabled={creating}
+            className="mt-5 flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+          >
+            <FilePlus2 size={15} />
+            {creating ? "Creating…" : "New resume"}
+          </button>
+        </div>
       ) : (
-        <ul className="mt-6 divide-y divide-gray-200 rounded-md border border-gray-200">
+        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {resumes.map((resume) => (
             <li
               key={resume.id}
-              className="flex items-center justify-between gap-3 px-4 py-3"
+              onClick={() => handleOpen(resume.id)}
+              className="group cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md"
+              style={busyId === resume.id ? { opacity: 0.6, pointerEvents: "none" } : undefined}
             >
-              <button
-                type="button"
-                onClick={() => handleOpen(resume.id)}
-                className="min-w-0 flex-1 text-left"
-              >
-                <div className="truncate text-sm font-medium text-gray-900">
-                  {resume.title}
-                </div>
-                <div className="text-xs text-gray-500">
-                  Updated {new Date(resume.updatedAt).toLocaleDateString()}
-                </div>
-              </button>
-              <div className="flex shrink-0 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleRename(resume.id)}
+              <div className="flex items-start justify-between gap-2">
+                <span
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${TEMPLATE_COLOR[resume.templateId]}`}
+                  aria-hidden
+                />
+                <CardMenu
                   disabled={busyId === resume.id}
-                  className="text-xs text-gray-500 underline-offset-2 hover:underline disabled:opacity-50"
-                >
-                  Rename
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(resume.id)}
-                  disabled={busyId === resume.id}
-                  className="text-xs text-red-600 underline-offset-2 hover:underline disabled:opacity-50"
-                >
-                  Delete
-                </button>
+                  onRename={() => handleRename(resume.id)}
+                  onDelete={() => handleDelete(resume.id)}
+                />
               </div>
+              <h3 className="mt-3 truncate text-sm font-semibold text-slate-900">
+                {resume.title}
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
+                {TEMPLATE_NAME[resume.templateId]} · Updated{" "}
+                {formatDate(resume.updatedAt)}
+              </p>
             </li>
           ))}
         </ul>
