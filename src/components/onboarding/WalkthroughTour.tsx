@@ -43,15 +43,15 @@ const steps: TourStep[] = [
     placement: "left",
   },
   {
-    target: "import",
-    title: "Import an existing resume",
-    body: "Already have one? Upload a PDF, DOCX, TXT, or MD and this tool will prefill the form for you.",
-    placement: "bottom",
-  },
-  {
     target: "download",
     title: "Download when ready",
     body: "Export a polished PDF or a plain Markdown file any time you're happy with it.",
+    placement: "bottom",
+  },
+  {
+    target: "import",
+    title: "Import an existing resume",
+    body: "Already have one? Open this menu and choose \"Upload resume\" — PDF, DOCX, TXT, or MD all work, and this tool will prefill the form for you.",
     placement: "bottom",
   },
 ];

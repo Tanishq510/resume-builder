@@ -4,7 +4,6 @@ import { FileText } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { DownloadButton } from "@/components/DownloadButton";
-import { ImportResumeButton } from "@/components/ImportResumeButton";
 import { MoreMenu } from "@/components/MoreMenu";
 import { SaveToAccountButton } from "@/components/editor/SaveToAccountButton";
 
@@ -50,7 +49,6 @@ export function Toolbar() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ImportResumeButton />
           <SaveToAccountButton />
           <DownloadButton />
           <MoreMenu />
