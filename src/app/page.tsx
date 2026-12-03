@@ -6,6 +6,7 @@ import { useResumeStore, SectionId } from "@/store/resumeStore";
 import { CloudResumeLoader } from "@/components/cloud/CloudResumeLoader";
 import { Toolbar } from "@/components/Toolbar";
 import { MobileNotice } from "@/components/MobileNotice";
+import { AccountAwarenessBanner } from "@/components/AccountAwarenessBanner";
 import { TemplateSelector } from "@/components/editor/TemplateSelector";
 import { PersonalInfoForm } from "@/components/editor/PersonalInfoForm";
 import { ExperienceForm } from "@/components/editor/ExperienceForm";
@@ -65,6 +66,7 @@ export default function Home() {
         </div>
       )}
       <Onboarding />
+      <AccountAwarenessBanner />
       <MobileNotice />
       <Toolbar />
       <main className="mx-auto grid w-full max-w-[1400px] flex-1 grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

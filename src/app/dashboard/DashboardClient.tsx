@@ -3,7 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FilePlus2, FileText, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  FilePlus2,
+  FileText,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import {
   createResume,
   deleteResume,
@@ -17,11 +24,15 @@ import { UserMenu } from "@/components/auth/UserMenu";
 import { ResumePreviewModal } from "@/components/dashboard/ResumePreviewModal";
 import { useDialogs } from "@/components/ui/DialogProvider";
 
-const TEMPLATE_COLOR: Record<TemplateId, string> = {
-  modern: "bg-indigo-500",
-  classic: "bg-amber-500",
-  minimal: "bg-slate-400",
-  compact: "bg-emerald-500",
+// Full, literal class strings — Tailwind's scanner only picks up complete
+// class names it can find as-is in the source, so these can't be built by
+// concatenating a color name at runtime (e.g. `${color}/15` never appears
+// literally anywhere and would silently generate no CSS).
+const TEMPLATE_BADGE: Record<TemplateId, { bg: string; icon: string }> = {
+  modern: { bg: "bg-indigo-100", icon: "text-indigo-600" },
+  classic: { bg: "bg-amber-100", icon: "text-amber-600" },
+  minimal: { bg: "bg-slate-200", icon: "text-slate-600" },
+  compact: { bg: "bg-emerald-100", icon: "text-emerald-600" },
 };
 
 const TEMPLATE_NAME: Record<TemplateId, string> = Object.fromEntries(
@@ -77,7 +88,7 @@ function CardMenu({
         <div
           role="menu"
           onClick={(e) => e.stopPropagation()}
-          className="absolute right-0 top-full z-20 mt-1 w-36 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+          className="animate-overlay-pop absolute right-0 top-full z-20 mt-1 w-36 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
         >
           <button
             type="button"
@@ -190,77 +201,112 @@ export function DashboardClient({
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold text-slate-900">My Resumes</h1>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleCreate}
-            disabled={creating}
-            className="flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            <FilePlus2 size={15} />
-            {creating ? "Creating…" : "New resume"}
-          </button>
-          <UserMenu />
-        </div>
-      </div>
-
-      {resumes.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center rounded-xl border border-dashed border-slate-300 px-6 py-16 text-center">
-          <FileText size={32} className="text-slate-300" />
-          <h2 className="mt-4 text-sm font-semibold text-slate-900">
-            No saved resumes yet
-          </h2>
-          <p className="mt-1 max-w-sm text-sm text-slate-500">
-            Create your first resume, or go back to{" "}
-            <Link href="/" className="underline underline-offset-2">
-              the editor
-            </Link>{" "}
-            and save your current draft from there.
-          </p>
-          <button
-            type="button"
-            onClick={handleCreate}
-            disabled={creating}
-            className="mt-5 flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            <FilePlus2 size={15} />
-            {creating ? "Creating…" : "New resume"}
-          </button>
-        </div>
-      ) : (
-        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {resumes.map((resume) => (
-            <li
-              key={resume.id}
-              onClick={() => handleOpen(resume.id)}
-              className="group cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md"
-              style={busyId === resume.id ? { opacity: 0.6, pointerEvents: "none" } : undefined}
+    // flex-1 (not min-h-screen): this div is itself a flex child of <body>
+    // (which has min-h-full), and Footer is a sibling rendered after it by
+    // the root layout, not inside it. flex-1 lets this div expand to fill
+    // the leftover space up to the viewport height, pinning Footer to the
+    // bottom on short pages (e.g. the empty state) instead of either
+    // floating mid-page or — if this also had its own min-h-screen —
+    // pushing Footer below an extra, redundant full viewport of blank space.
+    <div className="flex flex-1 flex-col bg-slate-50">
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              title="Back to editor"
+              className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600"
             >
-              <div className="flex items-start justify-between gap-2">
-                <span
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${TEMPLATE_COLOR[resume.templateId]}`}
-                  aria-hidden
-                />
-                <CardMenu
-                  disabled={busyId === resume.id}
-                  onRename={() => handleRename(resume.id)}
-                  onDelete={() => handleDelete(resume.id)}
-                />
-              </div>
-              <h3 className="mt-3 truncate text-sm font-semibold text-slate-900">
-                {resume.title}
-              </h3>
-              <p className="mt-1 text-xs text-slate-500">
-                {TEMPLATE_NAME[resume.templateId]} · Updated{" "}
-                {formatDate(resume.updatedAt)}
+              <ArrowLeft size={16} />
+            </Link>
+            <div>
+              <h1 className="text-sm font-semibold text-slate-900">
+                My Resumes
+              </h1>
+              <p className="text-xs text-slate-500">
+                {resumes.length === 0
+                  ? "No resumes saved yet"
+                  : `${resumes.length} saved resume${resumes.length === 1 ? "" : "s"}`}
               </p>
-            </li>
-          ))}
-        </ul>
-      )}
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCreate}
+              disabled={creating}
+              className="flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            >
+              <FilePlus2 size={15} />
+              {creating ? "Creating…" : "New resume"}
+            </button>
+            <UserMenu />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
+        {resumes.length === 0 ? (
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
+              <FileText size={26} className="text-slate-400" />
+            </div>
+            <h2 className="mt-5 text-base font-semibold text-slate-900">
+              No saved resumes yet
+            </h2>
+            <p className="mt-1.5 max-w-sm text-sm text-slate-500">
+              Create your first resume, or go back to{" "}
+              <Link href="/" className="underline underline-offset-2">
+                the editor
+              </Link>{" "}
+              and save your current draft from there.
+            </p>
+            <button
+              type="button"
+              onClick={handleCreate}
+              disabled={creating}
+              className="mt-6 flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            >
+              <FilePlus2 size={15} />
+              {creating ? "Creating…" : "New resume"}
+            </button>
+          </div>
+        ) : (
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {resumes.map((resume) => (
+              <li
+                key={resume.id}
+                onClick={() => handleOpen(resume.id)}
+                className="group cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+                style={busyId === resume.id ? { opacity: 0.6, pointerEvents: "none" } : undefined}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${TEMPLATE_BADGE[resume.templateId].bg}`}
+                  >
+                    <FileText
+                      size={16}
+                      className={TEMPLATE_BADGE[resume.templateId].icon}
+                    />
+                  </div>
+                  <CardMenu
+                    disabled={busyId === resume.id}
+                    onRename={() => handleRename(resume.id)}
+                    onDelete={() => handleDelete(resume.id)}
+                  />
+                </div>
+                <h3 className="mt-3 truncate text-sm font-semibold text-slate-900">
+                  {resume.title}
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  {TEMPLATE_NAME[resume.templateId]} · Updated{" "}
+                  {formatDate(resume.updatedAt)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
 
       {previewId && (
         <ResumePreviewModal
@@ -269,6 +315,6 @@ export function DashboardClient({
           onClose={() => setPreviewId(null)}
         />
       )}
-    </main>
+    </div>
   );
 }
