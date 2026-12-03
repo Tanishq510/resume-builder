@@ -206,6 +206,10 @@ export function DownloadButton() {
       startDriveConnect(trimmedFilename);
       return;
     }
+    // Show the overlay immediately — otherwise there's a dead gap between
+    // confirming the filename and anything appearing on screen while this
+    // status check round-trips to the server.
+    setDriveState({ kind: "uploading" });
     const res = await fetch("/api/drive/status");
     const { connected } = await res.json();
     if (!connected) {

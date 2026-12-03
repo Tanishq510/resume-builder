@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { CircleCheck, CircleX, Loader2 } from "lucide-react";
 
 export type DriveOverlayState =
@@ -17,7 +18,7 @@ export function DriveStatusOverlay({
   onClose: () => void;
   onRetry: () => void;
 }) {
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
       <div className="w-full max-w-xs rounded-xl bg-white p-6 text-center shadow-2xl">
         {(state.kind === "connecting" || state.kind === "uploading") && (
@@ -89,6 +90,7 @@ export function DriveStatusOverlay({
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
