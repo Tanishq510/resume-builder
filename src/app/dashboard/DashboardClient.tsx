@@ -117,6 +117,17 @@ export function DashboardClient({
   const [previewId, setPreviewId] = useState<string | null>(null);
   const router = useRouter();
 
+  // If we landed here because the Google Drive "connect" OAuth redirect
+  // defaulted to /dashboard, bounce straight back to wherever the user
+  // actually was (DownloadButton picks up the rest via "driveConnect:pending"
+  // in sessionStorage and finishes the upload once back there).
+  useEffect(() => {
+    const returnTo = sessionStorage.getItem("driveConnect:returnTo");
+    if (!returnTo) return;
+    sessionStorage.removeItem("driveConnect:returnTo");
+    router.replace(returnTo);
+  }, [router]);
+
   async function handleCreate() {
     setCreating(true);
     try {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   CloudUpload,
@@ -64,7 +63,6 @@ export function DownloadButton() {
   const headingOverrides = useResumeStore((s) => s.headingOverrides);
   const activeResumeId = useResumeStore((s) => s.activeResumeId);
   const { user } = useAuth();
-  const router = useRouter();
   const [isGenerating, setIsGenerating] = useState(false);
   const [driveStatus, setDriveStatus] = useState<DriveStatus>("idle");
   const [open, setOpen] = useState(false);
@@ -129,13 +127,22 @@ export function DownloadButton() {
   function startDriveConnect() {
     setDriveStatus("connecting");
     const supabase = createClient();
+    // redirectTo must be exactly "/auth/callback" with no query string:
+    // Supabase's redirect URL allow-list does an exact match (including
+    // query params) for non-wildcard entries, so anything appended here
+    // would silently fail to match and fall back to Site URL instead of
+    // completing the sign-in (this bit us once already for the plain
+    // sign-in flow). The "where to return to" state goes through
+    // sessionStorage instead, which survives the full-page redirect to
+    // Google and back since it's the same tab/origin.
     const returnTo = `${window.location.pathname}${window.location.search}`;
-    const separator = returnTo.includes("?") ? "&" : "?";
+    sessionStorage.setItem("driveConnect:returnTo", returnTo);
+    sessionStorage.setItem("driveConnect:pending", "1");
     void supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         scopes: DRIVE_SCOPE,
-        redirectTo: `${window.location.origin}${returnTo}${separator}driveConnected=1`,
+        redirectTo: `${window.location.origin}/auth/callback`,
         queryParams: { access_type: "offline", prompt: "consent" },
       },
     });
@@ -198,7 +205,9 @@ export function DownloadButton() {
     await uploadToDrive();
   }
 
-  // After returning from the Drive-connect OAuth redirect, finish the save
+  // After returning from the Drive-connect OAuth redirect (bounced back to
+  // this page by DashboardClient/wherever landed first — see
+  // "driveConnect:returnTo" in sessionStorage), finish the save
   // automatically. If a cloud resume is being loaded (resumeId in the URL),
   // wait for it to actually finish loading into the store first — a fresh
   // page load always starts in local/anonymous mode until CloudResumeLoader
@@ -207,18 +216,15 @@ export function DownloadButton() {
   useEffect(() => {
     if (driveRetryHandled.current) return;
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("driveConnected") !== "1") return;
+    if (sessionStorage.getItem("driveConnect:pending") !== "1") return;
 
-    const resumeIdParam = params.get("resumeId");
+    const resumeIdParam = new URLSearchParams(window.location.search).get(
+      "resumeId"
+    );
     if (resumeIdParam && activeResumeId !== resumeIdParam) return;
 
     driveRetryHandled.current = true;
-    params.delete("driveConnected");
-    const cleanQuery = params.toString();
-    router.replace(
-      `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}`
-    );
+    sessionStorage.removeItem("driveConnect:pending");
     // Deferred: this is reacting to an external redirect-return event, not
     // synchronizing render output, and the deferral keeps the resulting
     // setDriveStatus calls out of the effect body itself.
@@ -226,7 +232,7 @@ export function DownloadButton() {
       void uploadToDrive();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeResumeId, router]);
+  }, [activeResumeId]);
 
   return (
     <div className="relative flex items-center gap-2" data-tour="download" ref={containerRef}>
