@@ -9,10 +9,12 @@ export function EditableHeading({
   section,
   value,
   className,
+  readOnly = false,
 }: {
   section: HeadingKey;
   value: string;
   className: string;
+  readOnly?: boolean;
 }) {
   const setHeadingOverride = useResumeStore((s) => s.setHeadingOverride);
   const [editing, setEditing] = useState(false);
@@ -27,6 +29,10 @@ export function EditableHeading({
     input?.focus();
     input?.select();
   }, [editing]);
+
+  if (readOnly) {
+    return <h2 className={className}>{value}</h2>;
+  }
 
   const startEditing = () => {
     setDraft(value);

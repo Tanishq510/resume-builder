@@ -14,6 +14,7 @@ import { emptyResume } from "@/lib/sampleData";
 import { defaultSectionOrder } from "@/lib/sections";
 import { defaultTemplateId, templateOptions, type TemplateId } from "@/lib/templates";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { ResumePreviewModal } from "@/components/dashboard/ResumePreviewModal";
 
 const TEMPLATE_COLOR: Record<TemplateId, string> = {
   modern: "bg-indigo-500",
@@ -113,6 +114,7 @@ export function DashboardClient({
   const [resumes, setResumes] = useState(initialResumes);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const router = useRouter();
 
   async function handleCreate() {
@@ -160,7 +162,7 @@ export function DashboardClient({
   }
 
   function handleOpen(id: string) {
-    router.push(`/?resumeId=${id}`);
+    setPreviewId(id);
   }
 
   return (
@@ -234,6 +236,14 @@ export function DashboardClient({
             </li>
           ))}
         </ul>
+      )}
+
+      {previewId && (
+        <ResumePreviewModal
+          key={previewId}
+          resumeId={previewId}
+          onClose={() => setPreviewId(null)}
+        />
       )}
     </main>
   );

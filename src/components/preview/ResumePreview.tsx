@@ -17,11 +17,13 @@ export function ResumePreview({
   templateId = defaultTemplateId,
   sectionOrder = defaultSectionOrder,
   headingOverrides = {},
+  readOnly = false,
 }: {
   resume: ResumeData;
   templateId?: TemplateId;
   sectionOrder?: SectionId[];
   headingOverrides?: Partial<Record<HeadingKey, string>>;
+  readOnly?: boolean;
 }) {
   const headings = resolveHeadings(headingOverrides);
   const {
@@ -50,6 +52,7 @@ export function ResumePreview({
             section="experience"
             value={headings.experience}
             className={v.sectionTitleClass}
+            readOnly={readOnly}
           />
           <div className="space-y-3">
             {experience.map((exp) => (
@@ -89,6 +92,7 @@ export function ResumePreview({
             section="education"
             value={headings.education}
             className={v.sectionTitleClass}
+            readOnly={readOnly}
           />
           <div className="space-y-2">
             {education.map((edu) => (
@@ -122,6 +126,7 @@ export function ResumePreview({
               section="skills"
               value={headings.skills}
               className={v.sectionTitleClass}
+              readOnly={readOnly}
             />
             <div className="space-y-1">
               {groups.map((group) => (
@@ -144,6 +149,7 @@ export function ResumePreview({
             section="projects"
             value={headings.projects}
             className={v.sectionTitleClass}
+            readOnly={readOnly}
           />
           <div className="space-y-3">
             {projects.map((project) => (
@@ -179,6 +185,7 @@ export function ResumePreview({
             section="certificates"
             value={headings.certificates}
             className={v.sectionTitleClass}
+            readOnly={readOnly}
           />
           <div className="space-y-2">
             {certificates.map((cert) => (
@@ -207,6 +214,7 @@ export function ResumePreview({
             section="achievements"
             value={headings.achievements}
             className={v.sectionTitleClass}
+            readOnly={readOnly}
           />
           <ul className="list-disc space-y-0.5 pl-4">
             {achievements
@@ -243,6 +251,7 @@ export function ResumePreview({
             section="summary"
             value={headings.summary}
             className={v.sectionTitleClass}
+            readOnly={readOnly}
           />
           <p className={v.paragraphClass}>{personalInfo.summary}</p>
         </section>
