@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ChevronDown, FileText, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
@@ -20,7 +19,6 @@ function initials(name: string): string {
 export function UserMenu() {
   const { user, loading } = useAuth();
   const exitCloudResume = useResumeStore((s) => s.exitCloudResume);
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -30,13 +28,21 @@ export function UserMenu() {
   // client's onAuthStateChange listener. A server action clears the cookie
   // correctly, but never notifies this listener, so the UI would keep
   // showing the user as signed in even though the session is gone server-side.
+  //
+  // The final navigation is a hard `window.location.href` reload, not
+  // `router.push` — this is called from both the editor ("/") and the
+  // dashboard ("/dashboard"), and a client-side push to a route you're
+  // already on doesn't remount anything. That left `signingOut` stuck at
+  // true forever (no further render ever ran to reset it), freezing the
+  // whole page behind the "Signing out…" overlay. A full reload always
+  // gets a fresh mount regardless of which page sign-out was triggered from.
   async function handleSignOut() {
     setOpen(false);
     setSigningOut(true);
     const supabase = createClient();
     await supabase.auth.signOut();
     exitCloudResume();
-    router.push("/");
+    window.location.href = "/";
   }
 
   useEffect(() => {
