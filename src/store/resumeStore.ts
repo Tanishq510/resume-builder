@@ -91,6 +91,13 @@ interface ResumeStore {
   setSyncStatus: (status: SyncStatus) => void;
   loadCloudResume: (row: CloudResumeRow) => void;
   exitCloudResume: () => void;
+
+  // True while CloudResumeLoader is fetching a specific cloud resume. The
+  // editor page uses this to show a loading overlay instead of briefly
+  // flashing whatever was already in memory (sample/local draft, or a
+  // previously loaded resume) before the real content swaps in.
+  cloudResumeLoading: boolean;
+  setCloudResumeLoading: (loading: boolean) => void;
 }
 
 function mergePersonalInfo(
@@ -121,6 +128,9 @@ export const useResumeStore = create<ResumeStore>()(
       syncStatus: "idle",
       setSyncStatus: (status) => set({ syncStatus: status }),
 
+      cloudResumeLoading: false,
+      setCloudResumeLoading: (loading) => set({ cloudResumeLoading: loading }),
+
       loadCloudResume: (row) => {
         setPersistenceMode("disabled");
         set({
@@ -132,6 +142,7 @@ export const useResumeStore = create<ResumeStore>()(
           activeResumeTitle: row.title,
           isSamplePreview: false,
           syncStatus: "idle",
+          cloudResumeLoading: false,
         });
       },
 

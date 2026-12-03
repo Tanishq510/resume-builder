@@ -23,7 +23,8 @@ const DRIVE_ERROR_MESSAGE: Record<string, string> = {
   server_misconfigured:
     "The server isn't set up for Drive uploads yet (missing Google API credentials).",
   invalid_request: "Something went wrong preparing the upload. Try again.",
-  upload_failed: "Google Drive rejected the upload. Try again in a moment.",
+  upload_failed: "Google Drive rejected the upload.",
+  token_exchange_failed: "Couldn't authenticate with Google.",
   unauthenticated: "You need to be signed in to save to Drive.",
   network: "Couldn't reach the server. Check your connection and try again.",
 };
@@ -179,11 +180,11 @@ export function DownloadButton() {
       } else if (json.error === "reconnect_required" || json.error === "not_connected") {
         startDriveConnect(filename);
       } else {
+        const baseMessage =
+          DRIVE_ERROR_MESSAGE[json.error as string] ?? "Something went wrong.";
         setDriveState({
           kind: "error",
-          message:
-            DRIVE_ERROR_MESSAGE[json.error as string] ??
-            "Something went wrong. Try again.",
+          message: json.detail ? `${baseMessage} (${json.detail})` : baseMessage,
         });
       }
     } catch {

@@ -20,6 +20,9 @@ export function CloudResumeLoader() {
   const activeResumeId = useResumeStore((state) => state.activeResumeId);
   const loadCloudResume = useResumeStore((state) => state.loadCloudResume);
   const exitCloudResume = useResumeStore((state) => state.exitCloudResume);
+  const setCloudResumeLoading = useResumeStore(
+    (state) => state.setCloudResumeLoading
+  );
   const loadedForId = useRef<string | null>(null);
 
   useCloudAutosave();
@@ -43,15 +46,18 @@ export function CloudResumeLoader() {
     if (loadedForId.current === resumeId) return;
     loadedForId.current = resumeId;
 
+    setCloudResumeLoading(true);
     getResume(resumeId)
       .then((row) => {
         if (!row) {
+          setCloudResumeLoading(false);
           router.replace("/dashboard");
           return;
         }
         loadCloudResume(row);
       })
       .catch(() => {
+        setCloudResumeLoading(false);
         router.replace("/dashboard");
       });
   }, [
@@ -61,6 +67,7 @@ export function CloudResumeLoader() {
     activeResumeId,
     loadCloudResume,
     exitCloudResume,
+    setCloudResumeLoading,
     router,
   ]);
 

@@ -2,12 +2,41 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+const DRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files";
 const DRIVE_UPLOAD_URL =
   "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink";
 
 interface GoogleTokenResponse {
   access_token?: string;
   error?: string;
+  error_description?: string;
+}
+
+function errorJson(error: string, status: number, detail?: string) {
+  return NextResponse.json(
+    { error, detail: detail?.slice(0, 500) },
+    { status }
+  );
+}
+
+// Drive doesn't dedupe by filename (two files can share an identical name),
+// so re-saving with the same name would otherwise pile up duplicates. This
+// searches for an existing, non-trashed file with that exact name and
+// returns its id so the caller can overwrite it instead of creating a new
+// one — matching the "Save" mental model users expect.
+async function findExistingFileId(
+  accessToken: string,
+  filename: string
+): Promise<string | null> {
+  const escaped = filename.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const query = `name='${escaped}' and trashed=false`;
+  const url = `${DRIVE_FILES_URL}?q=${encodeURIComponent(query)}&fields=files(id)&pageSize=1`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { files?: { id: string }[] };
+  return data.files?.[0]?.id ?? null;
 }
 
 export async function POST(request: Request) {
@@ -17,7 +46,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
+    return errorJson("unauthenticated", 401);
   }
 
   const { data: profile } = await supabase
@@ -28,15 +57,16 @@ export async function POST(request: Request) {
 
   const refreshToken = profile?.drive_refresh_token;
   if (!refreshToken) {
-    return NextResponse.json({ error: "not_connected" }, { status: 400 });
+    return errorJson("not_connected", 400);
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
-    return NextResponse.json(
-      { error: "server_misconfigured" },
-      { status: 500 }
+    return errorJson(
+      "server_misconfigured",
+      500,
+      "GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET are not set on the server."
     );
   }
 
@@ -53,46 +83,75 @@ export async function POST(request: Request) {
   const tokenData = (await tokenRes.json()) as GoogleTokenResponse;
 
   if (!tokenRes.ok || !tokenData.access_token) {
-    // The stored refresh token is no longer valid (revoked access, expired,
-    // etc). Clear it so the client knows to re-run the connect flow instead
-    // of retrying with a token that will never work.
-    await supabase
-      .from("profiles")
-      .update({ drive_refresh_token: null })
-      .eq("id", user.id);
-    return NextResponse.json({ error: "reconnect_required" }, { status: 401 });
+    const detail = tokenData.error_description ?? tokenData.error ?? "unknown";
+    if (tokenData.error === "invalid_grant") {
+      // The refresh token itself is actually invalid/revoked/expired —
+      // reconnecting will fix this, so clear it and let the client retry
+      // the connect flow.
+      await supabase
+        .from("profiles")
+        .update({ drive_refresh_token: null })
+        .eq("id", user.id);
+      return errorJson("reconnect_required", 401, detail);
+    }
+    // Any other token-endpoint error (invalid_client, unauthorized_client,
+    // etc.) is almost always a misconfigured GOOGLE_CLIENT_ID/SECRET on our
+    // side, not a problem with this user's token — reconnecting wouldn't
+    // help, so surface it plainly instead of looping the connect flow.
+    return errorJson("token_exchange_failed", 502, detail);
   }
 
   const formData = await request.formData();
   const file = formData.get("file");
   const filename = formData.get("filename");
   if (!(file instanceof Blob) || typeof filename !== "string") {
-    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+    return errorJson("invalid_request", 400);
   }
 
-  const boundary = `resumebuilder_${crypto.randomUUID()}`;
-  const metadata = JSON.stringify({ name: filename, mimeType: "application/pdf" });
   const fileBuffer = Buffer.from(await file.arrayBuffer());
+  const accessToken = tokenData.access_token;
 
-  const body = Buffer.concat([
-    Buffer.from(
-      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`
-    ),
-    fileBuffer,
-    Buffer.from(`\r\n--${boundary}--`),
-  ]);
+  const existingFileId = await findExistingFileId(accessToken, filename);
 
-  const uploadRes = await fetch(DRIVE_UPLOAD_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${tokenData.access_token}`,
-      "Content-Type": `multipart/related; boundary=${boundary}`,
-    },
-    body,
-  });
+  let uploadRes: Response;
+  if (existingFileId) {
+    uploadRes = await fetch(
+      `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=media&fields=id,webViewLink`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/pdf",
+        },
+        body: fileBuffer,
+      }
+    );
+  } else {
+    const boundary = `resumebuilder_${crypto.randomUUID()}`;
+    const metadata = JSON.stringify({
+      name: filename,
+      mimeType: "application/pdf",
+    });
+    const body = Buffer.concat([
+      Buffer.from(
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`
+      ),
+      fileBuffer,
+      Buffer.from(`\r\n--${boundary}--`),
+    ]);
+    uploadRes = await fetch(DRIVE_UPLOAD_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": `multipart/related; boundary=${boundary}`,
+      },
+      body,
+    });
+  }
 
   if (!uploadRes.ok) {
-    return NextResponse.json({ error: "upload_failed" }, { status: 502 });
+    const bodyText = await uploadRes.text();
+    return errorJson("upload_failed", 502, `${uploadRes.status}: ${bodyText}`);
   }
 
   const uploaded = (await uploadRes.json()) as {

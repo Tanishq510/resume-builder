@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { getResume, createResume } from "@/lib/cloud/resumeApi";
 import { ResumePreview } from "@/components/preview/ResumePreview";
 import type { CloudResumeRow } from "@/store/resumeStore";
@@ -17,6 +17,7 @@ export function ResumePreviewModal({
   const [row, setRow] = useState<CloudResumeRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [duplicating, setDuplicating] = useState(false);
+  const [navigating, setNavigating] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -40,6 +41,7 @@ export function ResumePreviewModal({
   }, [onClose]);
 
   function handleEdit() {
+    setNavigating(true);
     router.push(`/?resumeId=${resumeId}`);
   }
 
@@ -116,18 +118,20 @@ export function ResumePreviewModal({
           <button
             type="button"
             onClick={handleDuplicateAndEdit}
-            disabled={!row || duplicating}
-            className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            disabled={!row || duplicating || navigating}
+            className="flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
+            {duplicating && <Loader2 size={14} className="animate-spin" />}
             {duplicating ? "Duplicating…" : "Save as new copy"}
           </button>
           <button
             type="button"
             onClick={handleEdit}
-            disabled={!row}
-            className="rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            disabled={!row || duplicating || navigating}
+            className="flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
           >
-            Edit this resume
+            {navigating && <Loader2 size={14} className="animate-spin" />}
+            {navigating ? "Opening…" : "Edit this resume"}
           </button>
         </div>
       </div>
