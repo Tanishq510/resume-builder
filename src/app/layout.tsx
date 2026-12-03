@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Footer } from "@/components/Footer";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { CloudImportPrompt } from "@/components/auth/CloudImportPrompt";
+import { DialogProvider } from "@/components/ui/DialogProvider";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = "G-ZFEQLB8PK5";
@@ -136,9 +137,11 @@ export default function RootLayout({
           `}
         </Script>
         <AuthProvider>
-          <CloudImportPrompt />
-          {children}
-          <Footer />
+          <DialogProvider>
+            <CloudImportPrompt />
+            {children}
+            <Footer />
+          </DialogProvider>
         </AuthProvider>
       </body>
     </html>

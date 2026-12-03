@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { CircleHelp, MoreVertical, Sparkles, Trash2 } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { useOnboardingStore } from "@/store/onboardingStore";
+import { useDialogs } from "@/components/ui/DialogProvider";
 
 export function MoreMenu() {
   const loadSample = useResumeStore((s) => s.loadSample);
   const clearAll = useResumeStore((s) => s.clearAll);
   const isSamplePreview = useResumeStore((s) => s.isSamplePreview);
   const openOverview = useOnboardingStore((s) => s.openOverview);
+  const { confirm } = useDialogs();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -29,21 +31,29 @@ export function MoreMenu() {
     };
   }, [open]);
 
-  const handleLoadSample = () => {
+  const handleLoadSample = async () => {
     setOpen(false);
     if (
       isSamplePreview ||
-      window.confirm(
-        "Load sample data? This will overwrite your current resume with dummy content."
-      )
+      (await confirm({
+        title: "Load sample data?",
+        message: "This will overwrite your current resume with dummy content.",
+      }))
     ) {
       loadSample();
     }
   };
 
-  const handleClear = () => {
+  const handleClear = async () => {
     setOpen(false);
-    if (window.confirm("Clear all resume data? This can't be undone.")) {
+    if (
+      await confirm({
+        title: "Clear all resume data?",
+        message: "This can't be undone.",
+        confirmLabel: "Clear all",
+        danger: true,
+      })
+    ) {
       clearAll();
     }
   };

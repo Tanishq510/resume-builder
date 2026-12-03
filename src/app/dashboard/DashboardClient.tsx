@@ -15,6 +15,7 @@ import { defaultSectionOrder } from "@/lib/sections";
 import { defaultTemplateId, templateOptions, type TemplateId } from "@/lib/templates";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { ResumePreviewModal } from "@/components/dashboard/ResumePreviewModal";
+import { useDialogs } from "@/components/ui/DialogProvider";
 
 const TEMPLATE_COLOR: Record<TemplateId, string> = {
   modern: "bg-indigo-500",
@@ -116,6 +117,7 @@ export function DashboardClient({
   const [creating, setCreating] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const router = useRouter();
+  const { confirm, prompt } = useDialogs();
 
   // If we landed here because the Google Drive "connect" OAuth redirect
   // defaulted to /dashboard, bounce straight back to wherever the user
@@ -146,7 +148,12 @@ export function DashboardClient({
 
   async function handleRename(id: string) {
     const current = resumes.find((r) => r.id === id);
-    const nextTitle = window.prompt("Rename resume", current?.title ?? "");
+    const nextTitle = await prompt({
+      title: "Rename resume",
+      label: "Title",
+      initialValue: current?.title ?? "",
+      confirmLabel: "Rename",
+    });
     if (!nextTitle || !nextTitle.trim()) return;
 
     setBusyId(id);
@@ -161,7 +168,13 @@ export function DashboardClient({
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm("Delete this resume? This can't be undone.")) return;
+    const proceed = await confirm({
+      title: "Delete this resume?",
+      message: "This can't be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!proceed) return;
 
     setBusyId(id);
     try {

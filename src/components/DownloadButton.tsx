@@ -1,32 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  ChevronDown,
-  CloudUpload,
-  Download,
-  FileDown,
-  Loader2,
-} from "lucide-react";
+import { ChevronDown, CloudUpload, Download, FileDown, Loader2 } from "lucide-react";
 import { pdf } from "@react-pdf/renderer";
 import { useResumeStore } from "@/store/resumeStore";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useDialogs } from "@/components/ui/DialogProvider";
 import { createClient } from "@/lib/supabase/client";
 import { ResumeDocument } from "@/components/pdf/ResumeDocument";
 import { resumeToMarkdown } from "@/lib/exportMarkdown";
 import { trackEvent } from "@/lib/analytics";
 import { hasCustomHeadings } from "@/lib/sectionHeadings";
 import type { ResumeData } from "@/types/resume";
+import {
+  DriveStatusOverlay,
+  type DriveOverlayState,
+} from "@/components/drive/DriveStatusOverlay";
 
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
-type DriveStatus = "idle" | "connecting" | "uploading" | "success" | "error";
-
-const DRIVE_STATUS_LABEL: Record<Exclude<DriveStatus, "idle">, string> = {
-  connecting: "Connecting to Google Drive…",
-  uploading: "Saving to Drive…",
-  success: "Saved to Drive",
-  error: "Couldn't save to Drive",
+const DRIVE_ERROR_MESSAGE: Record<string, string> = {
+  server_misconfigured:
+    "The server isn't set up for Drive uploads yet (missing Google API credentials).",
+  invalid_request: "Something went wrong preparing the upload. Try again.",
+  upload_failed: "Google Drive rejected the upload. Try again in a moment.",
+  unauthenticated: "You need to be signed in to save to Drive.",
+  network: "Couldn't reach the server. Check your connection and try again.",
 };
 
 function baseFileName(fullName: string) {
@@ -63,8 +62,9 @@ export function DownloadButton() {
   const headingOverrides = useResumeStore((s) => s.headingOverrides);
   const activeResumeId = useResumeStore((s) => s.activeResumeId);
   const { user } = useAuth();
+  const { prompt } = useDialogs();
   const [isGenerating, setIsGenerating] = useState(false);
-  const [driveStatus, setDriveStatus] = useState<DriveStatus>("idle");
+  const [driveState, setDriveState] = useState<DriveOverlayState | null>(null);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const driveRetryHandled = useRef(false);
@@ -124,8 +124,8 @@ export function DownloadButton() {
     });
   };
 
-  function startDriveConnect() {
-    setDriveStatus("connecting");
+  function startDriveConnect(filename: string) {
+    setDriveState({ kind: "connecting" });
     const supabase = createClient();
     // redirectTo must be exactly "/auth/callback" with no query string:
     // Supabase's redirect URL allow-list does an exact match (including
@@ -138,6 +138,7 @@ export function DownloadButton() {
     const returnTo = `${window.location.pathname}${window.location.search}`;
     sessionStorage.setItem("driveConnect:returnTo", returnTo);
     sessionStorage.setItem("driveConnect:pending", "1");
+    sessionStorage.setItem("driveConnect:filename", filename);
     void supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -148,8 +149,8 @@ export function DownloadButton() {
     });
   }
 
-  async function uploadToDrive() {
-    setDriveStatus("uploading");
+  async function uploadToDrive(filename: string) {
+    setDriveState({ kind: "uploading" });
     try {
       const blob = await pdf(
         <ResumeDocument
@@ -161,17 +162,14 @@ export function DownloadButton() {
       ).toBlob();
       const formData = new FormData();
       formData.append("file", blob, "resume.pdf");
-      formData.append(
-        "filename",
-        `${baseFileName(resume.personalInfo.fullName)}-resume.pdf`
-      );
+      formData.append("filename", filename);
       const res = await fetch("/api/drive/upload", {
         method: "POST",
         body: formData,
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        setDriveStatus("success");
+        setDriveState({ kind: "success", webViewLink: json.webViewLink });
         trackEvent("resume_download", {
           template: templateId,
           method: "drive",
@@ -179,30 +177,42 @@ export function DownloadButton() {
           headings_customized: hasCustomHeadings(headingOverrides),
         });
       } else if (json.error === "reconnect_required" || json.error === "not_connected") {
-        startDriveConnect();
-        return;
+        startDriveConnect(filename);
       } else {
-        setDriveStatus("error");
+        setDriveState({
+          kind: "error",
+          message:
+            DRIVE_ERROR_MESSAGE[json.error as string] ??
+            "Something went wrong. Try again.",
+        });
       }
     } catch {
-      setDriveStatus("error");
+      setDriveState({ kind: "error", message: DRIVE_ERROR_MESSAGE.network });
     }
-    setTimeout(() => setDriveStatus("idle"), 3000);
   }
 
   async function handleSaveToDrive() {
     setOpen(false);
+    const filename = await prompt({
+      title: "Save to Google Drive",
+      label: "File name",
+      initialValue: `${baseFileName(resume.personalInfo.fullName)}-resume.pdf`,
+      confirmLabel: "Save",
+    });
+    if (!filename || !filename.trim()) return;
+    const trimmedFilename = filename.trim();
+
     if (!user) {
-      startDriveConnect();
+      startDriveConnect(trimmedFilename);
       return;
     }
     const res = await fetch("/api/drive/status");
     const { connected } = await res.json();
     if (!connected) {
-      startDriveConnect();
+      startDriveConnect(trimmedFilename);
       return;
     }
-    await uploadToDrive();
+    await uploadToDrive(trimmedFilename);
   }
 
   // After returning from the Drive-connect OAuth redirect (bounced back to
@@ -224,23 +234,22 @@ export function DownloadButton() {
     if (resumeIdParam && activeResumeId !== resumeIdParam) return;
 
     driveRetryHandled.current = true;
+    const filename =
+      sessionStorage.getItem("driveConnect:filename") ??
+      `${baseFileName(resume.personalInfo.fullName)}-resume.pdf`;
     sessionStorage.removeItem("driveConnect:pending");
+    sessionStorage.removeItem("driveConnect:filename");
     // Deferred: this is reacting to an external redirect-return event, not
     // synchronizing render output, and the deferral keeps the resulting
-    // setDriveStatus calls out of the effect body itself.
+    // setDriveState calls out of the effect body itself.
     queueMicrotask(() => {
-      void uploadToDrive();
+      void uploadToDrive(filename);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeResumeId]);
 
   return (
-    <div className="relative flex items-center gap-2" data-tour="download" ref={containerRef}>
-      {driveStatus !== "idle" && (
-        <span className="hidden text-xs text-slate-500 sm:inline">
-          {DRIVE_STATUS_LABEL[driveStatus]}
-        </span>
-      )}
+    <div className="relative" data-tour="download" ref={containerRef}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -286,12 +295,22 @@ export function DownloadButton() {
             type="button"
             role="menuitem"
             onClick={handleSaveToDrive}
-            disabled={driveStatus === "connecting" || driveStatus === "uploading"}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
           >
             <CloudUpload size={14} /> Save to Google Drive
           </button>
         </div>
+      )}
+
+      {driveState && (
+        <DriveStatusOverlay
+          state={driveState}
+          onClose={() => setDriveState(null)}
+          onRetry={() => {
+            const filename = `${baseFileName(resume.personalInfo.fullName)}-resume.pdf`;
+            void uploadToDrive(filename);
+          }}
+        />
       )}
     </div>
   );

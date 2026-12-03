@@ -5,6 +5,7 @@ import { Upload, Loader2, CircleCheck, CircleAlert } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { extractTextFromFile } from "@/lib/fileText";
 import { parseResumeText } from "@/lib/resumeParser";
+import { useDialogs } from "@/components/ui/DialogProvider";
 
 type Status =
   | { state: "idle" }
@@ -14,6 +15,7 @@ type Status =
 
 export function ImportResumeButton() {
   const importResume = useResumeStore((s) => s.importResume);
+  const { confirm } = useDialogs();
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
@@ -48,11 +50,13 @@ export function ImportResumeButton() {
         return;
       }
 
-      const proceed = window.confirm(
-        `Import data from "${file.name}"? This will replace the section(s) found (${
+      const proceed = await confirm({
+        title: "Import resume data?",
+        message: `Import data from "${file.name}"? This will replace the section(s) found (${
           foundParts.length ? foundParts.join(", ") : "contact details"
-        }) in your current resume.`
-      );
+        }) in your current resume.`,
+        confirmLabel: "Import",
+      });
       if (!proceed) {
         flashStatus({ state: "idle" });
         return;

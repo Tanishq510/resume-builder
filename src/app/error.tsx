@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { RefreshCw, TriangleAlert } from "lucide-react";
+import { useDialogs } from "@/components/ui/DialogProvider";
 
 export default function ErrorPage({
   error,
@@ -11,16 +12,21 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   unstable_retry: () => void;
 }) {
+  const { confirm } = useDialogs();
+
   useEffect(() => {
     console.error(error);
   }, [error]);
 
-  const handleResetData = () => {
-    if (
-      window.confirm(
-        "This clears the resume data saved in this browser and reloads the page. Use this only if the error keeps happening after clicking \"Try again.\""
-      )
-    ) {
+  const handleResetData = async () => {
+    const proceed = await confirm({
+      title: "Clear saved resume data?",
+      message:
+        'This clears the resume data saved in this browser and reloads the page. Use this only if the error keeps happening after clicking "Try again."',
+      confirmLabel: "Clear and reload",
+      danger: true,
+    });
+    if (proceed) {
       window.localStorage.removeItem("ats-resume-builder-data");
       window.location.href = "/";
     }
