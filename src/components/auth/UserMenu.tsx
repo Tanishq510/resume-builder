@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronDown, FileText, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { signOutAction } from "@/app/actions/auth";
+import { useResumeStore } from "@/store/resumeStore";
+import { createClient } from "@/lib/supabase/client";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -16,8 +18,25 @@ function initials(name: string): string {
 
 export function UserMenu() {
   const { user, loading } = useAuth();
+  const exitCloudResume = useResumeStore((s) => s.exitCloudResume);
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Signing out via the browser Supabase client (not a server action) is
+  // deliberate: AuthProvider's `user` state only updates through this same
+  // client's onAuthStateChange listener. A server action clears the cookie
+  // correctly, but never notifies this listener, so the UI would keep
+  // showing the user as signed in even though the session is gone server-side.
+  async function handleSignOut() {
+    setOpen(false);
+    setSigningOut(true);
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    exitCloudResume();
+    router.push("/");
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -106,15 +125,15 @@ export function UserMenu() {
           >
             <FileText size={14} /> My Resumes
           </Link>
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              role="menuitem"
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
-            >
-              <LogOut size={14} /> Sign out
-            </button>
-          </form>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <LogOut size={14} /> {signingOut ? "Signing out…" : "Sign out"}
+          </button>
         </div>
       )}
     </div>
