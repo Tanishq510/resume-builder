@@ -1,14 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Download, FileDown, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  ChevronDown,
+  CloudUpload,
+  Download,
+  FileDown,
+  Loader2,
+} from "lucide-react";
 import { pdf } from "@react-pdf/renderer";
 import { useResumeStore } from "@/store/resumeStore";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { createClient } from "@/lib/supabase/client";
 import { ResumeDocument } from "@/components/pdf/ResumeDocument";
 import { resumeToMarkdown } from "@/lib/exportMarkdown";
 import { trackEvent } from "@/lib/analytics";
 import { hasCustomHeadings } from "@/lib/sectionHeadings";
 import type { ResumeData } from "@/types/resume";
+
+const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+
+type DriveStatus = "idle" | "connecting" | "uploading" | "success" | "error";
+
+const DRIVE_STATUS_LABEL: Record<Exclude<DriveStatus, "idle">, string> = {
+  connecting: "Connecting to Google Drive…",
+  uploading: "Saving to Drive…",
+  success: "Saved to Drive",
+  error: "Couldn't save to Drive",
+};
 
 function baseFileName(fullName: string) {
   const base = fullName.trim() || "resume";
@@ -42,9 +62,14 @@ export function DownloadButton() {
   const templateId = useResumeStore((s) => s.templateId);
   const sectionOrder = useResumeStore((s) => s.sectionOrder);
   const headingOverrides = useResumeStore((s) => s.headingOverrides);
+  const activeResumeId = useResumeStore((s) => s.activeResumeId);
+  const { user } = useAuth();
+  const router = useRouter();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [driveStatus, setDriveStatus] = useState<DriveStatus>("idle");
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const driveRetryHandled = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -101,8 +126,115 @@ export function DownloadButton() {
     });
   };
 
+  function startDriveConnect() {
+    setDriveStatus("connecting");
+    const supabase = createClient();
+    const returnTo = `${window.location.pathname}${window.location.search}`;
+    const separator = returnTo.includes("?") ? "&" : "?";
+    void supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        scopes: DRIVE_SCOPE,
+        redirectTo: `${window.location.origin}${returnTo}${separator}driveConnected=1`,
+        queryParams: { access_type: "offline", prompt: "consent" },
+      },
+    });
+  }
+
+  async function uploadToDrive() {
+    setDriveStatus("uploading");
+    try {
+      const blob = await pdf(
+        <ResumeDocument
+          resume={resume}
+          templateId={templateId}
+          sectionOrder={sectionOrder}
+          headingOverrides={headingOverrides}
+        />
+      ).toBlob();
+      const formData = new FormData();
+      formData.append("file", blob, "resume.pdf");
+      formData.append(
+        "filename",
+        `${baseFileName(resume.personalInfo.fullName)}-resume.pdf`
+      );
+      const res = await fetch("/api/drive/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setDriveStatus("success");
+        trackEvent("resume_download", {
+          template: templateId,
+          method: "drive",
+          sections_filled: countFilledSections(resume),
+          headings_customized: hasCustomHeadings(headingOverrides),
+        });
+      } else if (json.error === "reconnect_required" || json.error === "not_connected") {
+        startDriveConnect();
+        return;
+      } else {
+        setDriveStatus("error");
+      }
+    } catch {
+      setDriveStatus("error");
+    }
+    setTimeout(() => setDriveStatus("idle"), 3000);
+  }
+
+  async function handleSaveToDrive() {
+    setOpen(false);
+    if (!user) {
+      startDriveConnect();
+      return;
+    }
+    const res = await fetch("/api/drive/status");
+    const { connected } = await res.json();
+    if (!connected) {
+      startDriveConnect();
+      return;
+    }
+    await uploadToDrive();
+  }
+
+  // After returning from the Drive-connect OAuth redirect, finish the save
+  // automatically. If a cloud resume is being loaded (resumeId in the URL),
+  // wait for it to actually finish loading into the store first — a fresh
+  // page load always starts in local/anonymous mode until CloudResumeLoader
+  // asynchronously swaps in the cloud resume, so uploading immediately would
+  // otherwise capture the wrong content.
+  useEffect(() => {
+    if (driveRetryHandled.current) return;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("driveConnected") !== "1") return;
+
+    const resumeIdParam = params.get("resumeId");
+    if (resumeIdParam && activeResumeId !== resumeIdParam) return;
+
+    driveRetryHandled.current = true;
+    params.delete("driveConnected");
+    const cleanQuery = params.toString();
+    router.replace(
+      `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}`
+    );
+    // Deferred: this is reacting to an external redirect-return event, not
+    // synchronizing render output, and the deferral keeps the resulting
+    // setDriveStatus calls out of the effect body itself.
+    queueMicrotask(() => {
+      void uploadToDrive();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeResumeId, router]);
+
   return (
-    <div className="relative" data-tour="download" ref={containerRef}>
+    <div className="relative flex items-center gap-2" data-tour="download" ref={containerRef}>
+      {driveStatus !== "idle" && (
+        <span className="hidden text-xs text-slate-500 sm:inline">
+          {DRIVE_STATUS_LABEL[driveStatus]}
+        </span>
+      )}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -125,7 +257,7 @@ export function DownloadButton() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute right-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
         >
           <button
             type="button"
@@ -142,6 +274,16 @@ export function DownloadButton() {
             className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
           >
             <FileDown size={14} /> Download Markdown
+          </button>
+          <div className="my-1 border-t border-slate-100" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleSaveToDrive}
+            disabled={driveStatus === "connecting" || driveStatus === "uploading"}
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <CloudUpload size={14} /> Save to Google Drive
           </button>
         </div>
       )}
