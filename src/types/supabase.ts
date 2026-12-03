@@ -18,13 +18,16 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          drive_refresh_token: string | null
           email: string | null
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          drive_refresh_token?: string | null
           email?: string | null
           full_name?: string | null
           id: string
@@ -32,6 +35,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          drive_refresh_token?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
@@ -41,21 +45,22 @@ export type Database = {
       resumes: {
         Row: {
           created_at: string
-          data: Json
-          heading_overrides: Json
+          data: NonNullable<Json>
+          heading_overrides: NonNullable<Json>
           id: string
-          section_order: Json
+          section_order: NonNullable<Json>
           template_id: string
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
-          heading_overrides?: Json
+          data?: NonNullable<Json>
+          heading_overrides?: NonNullable<Json>
           id?: string
-          section_order?: Json
+          section_order?: NonNullable<Json>
           template_id?: string
           title?: string
           updated_at?: string
@@ -63,10 +68,10 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
-          heading_overrides?: Json
+          data?: NonNullable<Json>
+          heading_overrides?: NonNullable<Json>
           id?: string
-          section_order?: Json
+          section_order?: NonNullable<Json>
           template_id?: string
           title?: string
           updated_at?: string

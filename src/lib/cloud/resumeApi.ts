@@ -88,9 +88,9 @@ export async function createResume(
       user_id: user.id,
       title: fields.title,
       template_id: fields.templateId,
-      section_order: fields.sectionOrder as unknown as Json,
-      heading_overrides: fields.headingOverrides as unknown as Json,
-      data: fields.data as unknown as Json,
+      section_order: fields.sectionOrder as unknown as NonNullable<Json>,
+      heading_overrides: fields.headingOverrides as unknown as NonNullable<Json>,
+      data: fields.data as unknown as NonNullable<Json>,
     })
     .select("*")
     .single();
@@ -107,10 +107,11 @@ export async function updateResume(
   if (patch.title !== undefined) update.title = patch.title;
   if (patch.templateId !== undefined) update.template_id = patch.templateId;
   if (patch.sectionOrder !== undefined)
-    update.section_order = patch.sectionOrder as unknown as Json;
+    update.section_order = patch.sectionOrder as unknown as NonNullable<Json>;
   if (patch.headingOverrides !== undefined)
-    update.heading_overrides = patch.headingOverrides as unknown as Json;
-  if (patch.data !== undefined) update.data = patch.data as unknown as Json;
+    update.heading_overrides = patch.headingOverrides as unknown as NonNullable<Json>;
+  if (patch.data !== undefined)
+    update.data = patch.data as unknown as NonNullable<Json>;
 
   const { error } = await supabase.from("resumes").update(update).eq("id", id);
   if (error) throw error;
