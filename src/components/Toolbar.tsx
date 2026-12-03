@@ -6,6 +6,7 @@ import { UserMenu } from "@/components/auth/UserMenu";
 import { DownloadButton } from "@/components/DownloadButton";
 import { ImportResumeButton } from "@/components/ImportResumeButton";
 import { MoreMenu } from "@/components/MoreMenu";
+import { SaveToAccountButton } from "@/components/editor/SaveToAccountButton";
 
 const SYNC_STATUS_LABEL: Record<string, string> = {
   idle: "Saved",
@@ -50,6 +51,7 @@ export function Toolbar() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ImportResumeButton />
+          <SaveToAccountButton />
           <DownloadButton />
           <MoreMenu />
           <UserMenu />

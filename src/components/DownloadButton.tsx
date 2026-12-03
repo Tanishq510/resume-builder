@@ -137,7 +137,7 @@ export function DownloadButton() {
     // sessionStorage instead, which survives the full-page redirect to
     // Google and back since it's the same tab/origin.
     const returnTo = `${window.location.pathname}${window.location.search}`;
-    sessionStorage.setItem("driveConnect:returnTo", returnTo);
+    sessionStorage.setItem("postAuthReturnTo", returnTo);
     sessionStorage.setItem("driveConnect:pending", "1");
     sessionStorage.setItem("driveConnect:filename", filename);
     void supabase.auth.signInWithOAuth({

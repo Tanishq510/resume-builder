@@ -9,7 +9,12 @@ export function MobileNotice() {
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
-    setDismissed(window.localStorage.getItem(STORAGE_KEY) === "1");
+    // Deferred rather than called directly in the effect body: this is
+    // reading an external store (localStorage) to decide initial UI, not
+    // synchronizing render output.
+    queueMicrotask(() => {
+      setDismissed(window.localStorage.getItem(STORAGE_KEY) === "1");
+    });
   }, []);
 
   if (dismissed) return null;

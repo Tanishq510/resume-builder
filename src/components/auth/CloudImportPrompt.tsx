@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useResumeStore } from "@/store/resumeStore";
-import { createResume } from "@/lib/cloud/resumeApi";
+import { saveDraftToCloud } from "@/lib/cloud/saveDraftToCloud";
 import type { ResumeData } from "@/types/resume";
 
 const PROMPTED_FLAG_KEY = "resume-builder:cloud-import-prompted";
@@ -65,17 +65,7 @@ export function CloudImportPrompt() {
   async function handleSave() {
     setSaving(true);
     try {
-      const state = useResumeStore.getState();
-      const row = await createResume({
-        title: state.resume.personalInfo.fullName
-          ? `${state.resume.personalInfo.fullName}'s Resume`
-          : "Untitled Resume",
-        templateId: state.templateId,
-        sectionOrder: state.sectionOrder,
-        headingOverrides: state.headingOverrides,
-        data: state.resume,
-      });
-      state.loadCloudResume(row);
+      const row = await saveDraftToCloud();
       markPrompted();
       setOpen(false);
       router.push(`/?resumeId=${row.id}`);

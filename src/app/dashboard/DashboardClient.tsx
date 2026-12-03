@@ -130,14 +130,15 @@ export function DashboardClient({
   const router = useRouter();
   const { confirm, prompt } = useDialogs();
 
-  // If we landed here because the Google Drive "connect" OAuth redirect
-  // defaulted to /dashboard, bounce straight back to wherever the user
-  // actually was (DownloadButton picks up the rest via "driveConnect:pending"
-  // in sessionStorage and finishes the upload once back there).
+  // If we landed here because a sign-in redirect (Drive "connect", or the
+  // editor's "Save to account" button) defaulted to /dashboard, bounce
+  // straight back to wherever the user actually was. Whichever flow started
+  // it finishes the rest itself once back there (DownloadButton via
+  // "driveConnect:pending", SaveToAccountButton via "pendingCloudSave").
   useEffect(() => {
-    const returnTo = sessionStorage.getItem("driveConnect:returnTo");
+    const returnTo = sessionStorage.getItem("postAuthReturnTo");
     if (!returnTo) return;
-    sessionStorage.removeItem("driveConnect:returnTo");
+    sessionStorage.removeItem("postAuthReturnTo");
     router.replace(returnTo);
   }, [router]);
 
