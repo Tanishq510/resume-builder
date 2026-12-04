@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../reels/_system/tokens.css" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1080px; overflow: hidden; }
+  .v { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  body[data-v="tile"] #tile, body[data-v="badge"] #badge, body[data-v="light"] #light { display: flex; }
+
+  /* navy stage, same gradient as the reels */
+  .stage { background: radial-gradient(700px 700px at 50% 38%, var(--color-bg-raised) 0%, var(--color-bg-surface) 60%, var(--color-bg-base) 100%); }
+  .glow { position: absolute; width: 620px; height: 620px; border-radius: 50%; background: var(--color-glow-primary); filter: blur(140px); opacity: .45; }
+
+  /* A: white tile (matches the reel logo + site favicon) */
+  #tile .t { position: relative; width: 560px; height: 560px; border-radius: 132px; background: var(--color-text-primary);
+             display: flex; align-items: center; justify-content: center; box-shadow: 0 50px 120px rgba(37,99,235,.45); }
+
+  /* B: white doc with green "ready" check */
+  #badge .wrap { position: relative; }
+  #badge .chk { position: absolute; right: -40px; bottom: -10px; width: 260px; height: 260px; border-radius: 50%;
+                background: var(--color-success-solid); border: 26px solid var(--color-bg-surface); display: flex; align-items: center; justify-content: center; }
+
+  /* C: light (for light feeds / avatars elsewhere) */
+  #light { background: var(--color-text-primary); }
+</style></head>
+<body data-v="tile">
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M7 2.8h8.5L19.5 7v12.4a1.8 1.8 0 0 1-1.8 1.8H7a1.8 1.8 0 0 1-1.8-1.8V4.6A1.8 1.8 0 0 1 7 2.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 9h6.5M9 12.5h6.5M9 16h3.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs></svg>
+
+  <div class="v stage" id="tile"><div class="glow"></div>
+    <div class="t"><svg width="380" height="380" style="color: var(--color-card-text)"><use href="#doc"/></svg></div>
+  </div>
+
+  <div class="v stage" id="badge"><div class="glow"></div>
+    <div class="wrap">
+      <svg width="600" height="600" style="color: var(--color-text-primary); display:block"><use href="#doc"/></svg>
+      <div class="chk"><svg width="150" height="150"><use href="#check"/></svg></div>
+    </div>
+  </div>
+
+  <div class="v" id="light">
+    <svg width="600" height="600" style="color: var(--color-card-text)"><use href="#doc"/></svg>
+  </div>
+</body></html>

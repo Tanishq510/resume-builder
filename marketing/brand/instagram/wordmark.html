@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../reels/_system/tokens.css" />
+<style>
+  * { margin: 0; padding: 0; }
+  html, body { background: transparent; }
+  body { width: 1800px; height: 400px; display: flex; align-items: center; justify-content: center; gap: 44px; font-family: var(--font-family-display); }
+  .mark { position: relative; width: 230px; height: 230px; }
+  .chk { position: absolute; right: -14px; bottom: -6px; width: 104px; height: 104px; border-radius: 50%; background: var(--color-success-solid);
+         border: 12px solid var(--bg); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .name { font-size: 132px; font-weight: 800; letter-spacing: -4px; color: var(--fg); }
+  .name span { color: var(--color-accent); }
+  body.dark { --fg: var(--color-text-primary); --bg: var(--color-bg-surface); }
+  body.light { --fg: var(--color-card-text); --bg: #ffffff; }
+  body.light .name span { color: var(--color-accent-strong); }
+</style></head>
+<body class="dark">
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M7 2.8h8.5L19.5 7v12.4a1.8 1.8 0 0 1-1.8 1.8H7a1.8 1.8 0 0 1-1.8-1.8V4.6A1.8 1.8 0 0 1 7 2.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 9h6.5M9 12.5h6.5M9 16h3.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs></svg>
+  <div class="mark"><svg width="230" height="230" style="color: var(--fg)"><use href="#doc"/></svg>
+    <div class="chk"><svg width="62" height="62"><use href="#check"/></svg></div></div>
+  <div class="name">createfreeresume<span>.com</span></div>
+</body></html>
