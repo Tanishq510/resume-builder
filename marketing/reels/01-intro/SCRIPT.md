@@ -1,5 +1,7 @@
 # Reel 01 — "Meet createfreeresume.com" (~41s, 1080×1920, voiceover + music)
 
+Built on the shared design system: see [`../REELS_STYLE_GUIDE.md`](../REELS_STYLE_GUIDE.md) and `../_system/`.
+
 | Time | Scene | On-screen text |
 |---|---|---|
 | 0–3.4s | Hook | "Still paying to download your own resume?" → paywall card ($24.99/month) gets struck out → **NOPE.** |

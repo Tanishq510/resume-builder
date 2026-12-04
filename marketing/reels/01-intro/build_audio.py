@@ -19,6 +19,8 @@ from scipy.signal import butter, sosfilt, resample_poly
 SR = 44100
 HERE = os.path.dirname(os.path.abspath(__file__))
 rng = np.random.default_rng(7)
+TOK = json.load(open(os.path.join(HERE, '..', '_system', 'tokens.json')))
+TM, MU, MX, VO = TOK['timing'], TOK['music'], TOK['mix'], TOK['voice']
 
 
 def load(path):
@@ -57,15 +59,15 @@ L = [len(x) / SR for x in lines]
 vo_at = []
 # Scene 1: hook line, then "Nope." lands with the stamp
 vo_at.append(0.2)
-nope = 0.2 + L[0] + 0.3
+nope = 0.2 + L[0] + TM['nope-gap']
 vo_at.append(nope)
 scenes = [[0.0, round(nope + L[1] + 0.35, 3)]]
 for k in range(2, 10):
     a = scenes[-1][1]
-    vo_at.append(a + 0.25)
-    b = a + 0.25 + L[k] + 0.4
+    vo_at.append(a + TM['vo-lead-in'])
+    b = a + TM['vo-lead-in'] + L[k] + TM['vo-tail']
     scenes.append([round(a, 3), round(b, 3)])
-duration = round(scenes[-1][1] + 1.2, 2)
+duration = round(scenes[-1][1] + TM['end-hold'], 2)
 scenes[-1][1] = duration + 1  # CTA holds to the end, no fade-out
 with open(os.path.join(HERE, "timings.js"), "w") as f:
     f.write("window.TIMINGS = " + json.dumps({"duration": duration, "nope": round(nope - 0.05, 3), "scenes": scenes}) + ";\n")
@@ -78,14 +80,14 @@ S = [s[0] for s in scenes]  # scene starts
 voice = np.zeros(N, np.float32)
 for x, t in zip(lines, vo_at):
     add(voice, x, t)
-voice = filt(voice, "highpass", 80)
+voice = filt(voice, "highpass", VO["highpass-hz"])
 voice /= np.abs(voice).max() + 1e-9
-voice *= 0.89
+voice *= VO['peak']
 
 # ---------------------------------------------------------------- music
-BPM = 120
+BPM = MU['bpm']
 beat = 60 / BPM
-drop = S[1]                       # the beat drops on the brand reveal
+drop = S[MU['drop-on-scene']]                       # the beat drops on the brand reveal
 end = duration
 
 
@@ -127,7 +129,7 @@ def hat(d=0.035):
 
 
 # A minor, upbeat: Am - F - C - G (one bar each)
-prog = [(57, [57, 60, 64]), (53, [53, 57, 60]), (48, [55, 60, 64]), (55, [55, 59, 62])]
+prog = [(c['root'], c['chord']) for c in MU['progression']]
 
 music = np.zeros(N)
 drums = np.zeros(N)
@@ -142,7 +144,7 @@ for b in range(nbeats):
     add(drums, K, t, 0.9)
     # sidechain pump
     i = int(t * SR); n = int(0.3 * SR)
-    seg = 1 - 0.65 * np.exp(-np.arange(n) / SR / 0.08)
+    seg = 1 - MU['sidechain-depth'] * np.exp(-np.arange(n) / SR / 0.08)
     j = min(n, N - i)
     if j > 0:
         pump[i:i + j] = np.minimum(pump[i:i + j], seg[:j])
@@ -188,7 +190,7 @@ for k in range(8):
     lp[a:b] = filt(rise, "bandpass", [300 + 600 * k, 900 + 1200 * k])[a:b]
 add(music, lp * (tt / drop) ** 3 * 0.25, 0)
 # outro fade
-fade = int(1.0 * SR)
+fade = int(MU['outro-fade'] * SR)
 music[-fade:] *= np.linspace(1, 0, fade)
 
 # ---------------------------------------------------------------- sfx
@@ -263,11 +265,11 @@ v_env = np.abs(voice)
 win = int(0.12 * SR)
 v_env = np.convolve(v_env, np.ones(win) / win, mode="same")
 v_env = np.convolve((v_env > 0.02).astype(float), np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")
-duck = 1 - 0.6 * np.clip(v_env, 0, 1)
+duck = 1 - MX['duck-depth'] * np.clip(v_env, 0, 1)
 
 music /= np.abs(music).max() + 1e-9
 sfx /= np.abs(sfx).max() + 1e-9
-mix = voice * 1.0 + music * 0.42 * duck + sfx * 0.45
+mix = voice * MX['voice-gain'] + music * MX['music-gain'] * duck + sfx * MX['sfx-gain']
 mix /= max(1.0, np.abs(mix).max() / 0.95)
 
 os.makedirs(os.path.join(HERE, "audio"), exist_ok=True)
