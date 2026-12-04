@@ -87,21 +87,21 @@
 </svg>
 
 <!-- ============ S1 HOOK 0 – 3.4 ============ -->
-<section class="scene" data-in="0" data-out="3.4" style="--s:0s">
+<section class="scene" data-in="0" data-out="3.4" style="--s:0s; --nope:2.25s">
   <div class="h1 a" style="animation: fadeUp .6s calc(var(--s) + .1s) both">Still paying</div>
   <div class="h1 a" style="animation: fadeUp .6s calc(var(--s) + .35s) both">to download</div>
   <div class="h1 a accent" style="animation: fadeUp .6s calc(var(--s) + .6s) both">your own resume?</div>
 
   <div style="position:relative; margin-top: 90px;">
-    <div class="card a" style="width: 760px; padding: 46px 52px; text-align:left; animation: riseIn .7s calc(var(--s) + 1.0s) both, shake .5s calc(var(--s) + 2.25s) both">
+    <div class="card a" style="width: 760px; padding: 46px 52px; text-align:left; animation: riseIn .7s calc(var(--s) + 1.0s) both, shake .5s var(--nope) both">
       <div style="font-size: 30px; font-weight: 700; color:#b45309; letter-spacing: 2px; text-transform: uppercase;">🔒 Upgrade to download</div>
       <div style="font-size: 54px; font-weight: 800; margin-top: 16px; position:relative; display:inline-block">
         $24.99 / month
-        <div class="a" style="position:absolute; left:-10px; right:-10px; top:50%; height:10px; background:#ef4444; border-radius:6px; transform-origin:left; animation: strike .35s calc(var(--s) + 2.1s) both"></div>
+        <div class="a" style="position:absolute; left:-10px; right:-10px; top:50%; height:10px; background:#ef4444; border-radius:6px; transform-origin:left; animation: strike .3s calc(var(--nope) - .3s) both"></div>
       </div>
       <div style="font-size: 30px; color:#64748b; margin-top: 12px;">Account required • Card required</div>
     </div>
-    <div class="a" style="position:absolute; right:-50px; top:-120px; padding: 14px 34px; border: 10px solid #ef4444; color:#ef4444; border-radius: 20px; font-size: 76px; font-weight: 900; letter-spacing: 4px; background: rgba(15,23,42,.85); animation: slam .3s calc(var(--s) + 2.25s) both">NOPE.</div>
+    <div class="a" style="position:absolute; right:-50px; top:-120px; padding: 14px 34px; border: 10px solid #ef4444; color:#ef4444; border-radius: 20px; font-size: 76px; font-weight: 900; letter-spacing: 4px; background: rgba(15,23,42,.85); animation: slam .3s var(--nope) both">NOPE.</div>
   </div>
 </section>
 
@@ -256,10 +256,23 @@
   <div class="a" style="margin-top: 40px; font-size: 40px; font-weight: 600; color:#94a3b8; animation: fadeIn .5s calc(var(--s) + 1.2s) both">🔗 Link in bio</div>
 </section>
 
+<script src="timings.js" onerror="void 0"></script>
 <script>
-  const DURATION = 32.0;
+  let DURATION = 32.0;
   const FADE = 0.3;
   const scenes = [...document.querySelectorAll('.scene')];
+
+  // Optional timing override (written by build_audio.py so scenes follow the voiceover):
+  // { duration, nope, scenes: [[in, out], ...] }
+  if (window.TIMINGS) {
+    const T = window.TIMINGS;
+    DURATION = T.duration;
+    T.scenes.forEach(([a, b], i) => {
+      scenes[i].dataset.in = a; scenes[i].dataset.out = b;
+      scenes[i].style.setProperty('--s', a + 's');
+    });
+    scenes[0].style.setProperty('--nope', T.nope + 's');
+  }
 
   // Pause every CSS animation; render(t) seeks them all to time t (seconds).
   function render(t) {

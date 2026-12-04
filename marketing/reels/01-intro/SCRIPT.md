@@ -1,4 +1,4 @@
-# Reel 01 — "Meet createfreeresume.com" (32s, 1080×1920)
+# Reel 01 — "Meet createfreeresume.com" (~41s, 1080×1920, voiceover + music)
 
 | Time | Scene | On-screen text |
 |---|---|---|
@@ -12,8 +12,21 @@
 | 26–28.6s | Extras | Upload old resume → auto-fill · 4 ATS templates · Live preview · Drag & drop · PDF/Markdown |
 | 28.6–32s | CTA | Build yours free → createfreeresume.com · Link in bio |
 
-## Audio
-The video ships with a silent audio track. Add a trending sound in the Instagram editor; it usually gets more reach than embedded music.
+(Scene times above are the original silent cut; scenes now stretch to follow the voiceover, see `timings.js`.)
+
+## Voiceover (Kokoro TTS, voice `af_heart`, speed 1.15)
+1. Still paying just to download your own resume? … Nope.
+2. Meet createfreeresume.com. A resume builder that's actually free.
+3. No sign-up. No email, no password. Just open it and start typing.
+4. No paywall. Download your PDF free, as many times as you want.
+5. It's private. Your resume stays in your browser, and we never sell your data.
+6. Need a backup? Save it straight to Google Drive, in one click.
+7. Sign in with Google, and continue on any computer, right where you left off.
+8. Plus, auto-fill from your old resume, and pick an ATS-friendly template.
+9. Build yours free, at createfreeresume.com. Link in bio!
+
+## Music & SFX
+Original track synthesized in `build_audio.py` (120 BPM, Am–F–C–G): noise riser under the hook, an impact on "Nope", and the beat drops on the brand reveal. It also adds whooshes on scene changes, pops, clicks and "ding" confirmations. Music ducks under the voice; the final mix is normalised to about −14 LUFS for Instagram.
 
 ## Suggested caption
 > Stop paying to download your own resume 🙅
@@ -29,6 +42,8 @@ The video ships with a silent audio track. Add a trending sound in the Instagram
 
 ## Re-render
 ```bash
-node render.js
+python make_voiceover.py MODELS_DIR vo/   # only if the voiceover text changed
+python build_audio.py vo/                 # writes timings.js + audio/mix.wav
+node render.js                            # writes the MP4
 ```
 Edit `reel.html` (open it in a browser to preview in real time).
