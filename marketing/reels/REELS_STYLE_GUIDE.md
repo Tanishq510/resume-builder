@@ -392,3 +392,39 @@ node render.js
 > - Hook idea: \<pain point\>
 > - 3–4 feature scenes: \<list\>
 > - Use real app screenshots; same voice, music and tokens; 25–45s.
+
+---
+
+## 15. Format B: Jump-cut reel (10–18s, faceless)
+
+Reference: `02-jumpcut/`. A different "clip" for the hook, a hard cut, then real product shots cut on the beat.
+
+**Structure** (120 BPM, so 1 beat = 0.5s)
+
+| Time | Part | Rules |
+|---|---|---|
+| 0–2s | **Hook A** | relatable POV caption + the *bad alternative* (generic, unbranded paywall UI on a light background) |
+| 2–3s | **Hook B** | punch-in (`punch`) on the pain point (the price) + a second caption |
+| 2.92s | **Flash cut** | `.flash` white frame + impact; the beat drops at 3.0s |
+| 3–11.5s | **Product** | one `.scene.cut` per shot, **1 cut every 2 beats** (1s); rapid sequences 1 beat each (template flick) |
+| last 3s | **End card** | badge logo, domain caption, "free · no sign-up · private by default", "link in bio" |
+
+**Shots**
+- Always **real screenshots** recorded with `capture.js` (dev server on :3000).
+- Typing = a flipbook of real per-keystroke frames.
+- Each shot is one line in the `SHOTS` array: `{ t, cap, img|flip, crop, click?, row?, chip? }`.
+- Crops are in CSS px of the 1440×900 screenshot; panel width 1000.
+- Every cut gets `bump` (scale 1.06 → 1 in 0.15s); every shot gets a slow `push` (+5%).
+
+**Creator captions** (`.cap`)
+- Inter Display 900, 84px, white, 11px black outline, one `.hl` yellow word.
+- Lowercase, conversational, ≤ 6 words, max 2 lines, no emoji (the outline breaks them).
+  - ✅ `no sign-up.<br/><hl>just type.</hl>`
+  - ❌ `No Sign-Up Required To Use Our Free Resume Builder`
+
+**Sound** (`audiolib.py`, no voiceover)
+- Before the drop: drone + clock ticks counting into 3.0s.
+- Paywall: click → error buzz + jolt.
+- Punch-in: 808 boom. Then a riser, and an impact on the flash.
+- Product: small whoosh on every cut, key clacks on every typed frame, click + ding on actions.
+- Mix: music 0.55, SFX 0.5, normalised to −14 LUFS on export.

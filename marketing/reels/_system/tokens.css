@@ -91,7 +91,7 @@
   --type-caption-size: 84px;
   --type-caption-weight: 900;
   --type-caption-line-height: 1.08;
-  --type-caption-tracking: -1px;
+  --type-caption-tracking: 0px;
 
   /* space */
   --space-2xs: 12px;

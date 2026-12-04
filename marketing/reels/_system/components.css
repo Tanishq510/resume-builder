@@ -89,7 +89,7 @@ body { font-family: var(--font-family-display); color: var(--color-text-primary)
    ===================================================================== */
 .cap { font-family: var(--font-family-display); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight);
        line-height: var(--type-caption-line-height); letter-spacing: var(--type-caption-tracking); color: var(--color-caption-fill);
-       -webkit-text-stroke: 16px var(--color-caption-stroke); paint-order: stroke fill; text-align: center; }
+       -webkit-text-stroke: 11px var(--color-caption-stroke); paint-order: stroke fill; word-spacing: 6px; text-align: center; }
 .cap .hl { color: var(--color-caption-highlight); }
 .cap-zone { position: absolute; left: var(--canvas-padding-x); right: var(--canvas-padding-x); top: 300px; display: flex; justify-content: center; z-index: 5; }
 .panel { position: absolute; left: 40px; width: 1000px; top: 620px; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-browser); background: var(--color-card-bg); }

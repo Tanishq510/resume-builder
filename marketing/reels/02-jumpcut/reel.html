@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>createfreeresume.com · Reel 02 (jump-cut)</title>
+<!--
+  Format B, jump-cut: ~3s hook "clip" → white flash → real product shots cut on the beat.
+  Shots are data-driven (SHOTS below); timings are in seconds; 120 BPM → 1 beat = 0.5s.
+  Image coordinates are CSS px of the 1440x900 app screenshots (see assets/boxes.json).
+-->
+<link rel="stylesheet" href="../_system/tokens.css" />
+<link rel="stylesheet" href="../_system/components.css" />
+<style>
+  /* ---- Hook "clip": a generic, unbranded paywalled builder ---- */
+  .hook { background: var(--color-chrome-bg); padding: 0; }
+  .hook .ui { position: absolute; left: 0; top: 0; width: 940px; height: 1000px; background: var(--color-card-bg); border-radius: var(--radius-card);
+              overflow: hidden; transform-origin: 470px 420px; }
+  .hook .top { height: 96px; display: flex; align-items: center; gap: 18px; padding: 0 34px; border-bottom: 2px solid var(--color-chrome-border); color: var(--color-card-text); font-size: 32px; font-weight: 700; }
+  .hook .top .lg { width: 46px; height: 46px; border-radius: 12px; background: var(--color-device-frame); }
+  .hook .top .prog { margin-left: auto; font-size: 26px; font-weight: 700; color: var(--color-success-solid); }
+  .hook .paper { position: absolute; left: 60px; right: 60px; top: 130px; height: 640px; overflow: hidden; border: 2px solid var(--color-chrome-border); border-radius: 12px; }
+  .hook .paper img { width: 100%; display: block; }
+  .hook .btn { position: absolute; left: 60px; right: 60px; bottom: 60px; height: 120px; border-radius: 24px; background: var(--color-success-solid); color: #fff;
+               display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 800; }
+  .hook .dim { position: absolute; inset: 0; background: rgba(15,23,42,.55); }
+  .hook .modal { position: absolute; left: 80px; right: 80px; top: 250px; background: var(--color-card-bg); border-radius: 28px; padding: 50px; text-align: center; color: var(--color-card-text);
+                 box-shadow: 0 30px 90px rgba(0,0,0,.4); }
+  .hook .modal .k { font-size: 30px; font-weight: 800; color: var(--color-warning); letter-spacing: 2px; text-transform: uppercase; }
+  .hook .modal .price { font-size: 110px; font-weight: 900; letter-spacing: -3px; margin-top: 18px; }
+  .hook .modal .price small { font-size: 40px; font-weight: 700; color: var(--color-card-muted); letter-spacing: 0; }
+  .hook .modal .cta2 { margin-top: 34px; height: 100px; border-radius: 20px; background: var(--color-accent-strong); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; }
+  .hook .modal .fine { margin-top: 18px; font-size: 24px; color: var(--color-card-muted); }
+  .hook .cap-zone { top: 250px; }
+  .hook .cap { -webkit-text-stroke-color: var(--color-caption-stroke); }
+
+  /* ---- End card ---- */
+  .endcard { justify-content: center; }
+  .badge { position: relative; width: 300px; height: 300px; }
+  .badge .chk { position: absolute; right: -24px; bottom: -8px; width: 130px; height: 130px; border-radius: 50%; background: var(--color-success-solid);
+                border: 14px solid var(--color-bg-surface); display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="bg"><div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div></div>
+<div id="stage"></div>
+<div class="flash a" style="animation: flashK var(--motion-flash-dur) 2.92s both"></div>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* Shot list                                                           */
+/* ------------------------------------------------------------------ */
+const A = 'assets/';
+const typeFrames = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => `${A}type_${String(a + i).padStart(2, '0')}.png`);
+const PREVIEW = [750, 110, 630, 630];     // live-preview header
+const FORM    = [30, 200, 690, 690];      // personal details fields
+const MENU    = [870, 0, 560, 560];       // header + download menu
+
+const SHOTS = [
+  { t: [3.0, 4.0],  cap: 'so we made a<br/><span class="hl">FREE</span> one', img: A + 'wide.png', crop: [0, 0, 760, 760] },
+  { t: [4.0, 5.5],  cap: 'no sign-up.<br/><span class="hl">just type.</span>', flip: typeFrames(0, 12), crop: FORM },
+  { t: [5.5, 6.5],  cap: '<span class="hl">live</span> preview', flip: typeFrames(13, 28), crop: PREVIEW },
+  { t: [6.5, 7.0],  cap: '4 <span class="hl">ATS-friendly</span><br/>templates', img: A + 'tpl_classic.png', crop: PREVIEW, chip: 'Classic' },
+  { t: [7.0, 7.5],  cap: '4 <span class="hl">ATS-friendly</span><br/>templates', img: A + 'tpl_minimal.png', crop: PREVIEW, chip: 'Minimal', still: true },
+  { t: [7.5, 8.0],  cap: '4 <span class="hl">ATS-friendly</span><br/>templates', img: A + 'tpl_compact.png', crop: PREVIEW, chip: 'Compact', still: true },
+  { t: [8.0, 8.5],  cap: '4 <span class="hl">ATS-friendly</span><br/>templates', img: A + 'tpl_modern.png',  crop: PREVIEW, chip: 'Modern', still: true },
+  { t: [8.5, 9.5],  cap: 'PDF download.<br/><span class="hl">$0.</span>', img: A + 'dlmenu_full.png', crop: MENU, click: [1169, 80], row: [1066, 62, 206, 36] },
+  { t: [9.5, 10.5], cap: 'or save to<br/><span class="hl">Google Drive</span>', img: A + 'dlmenu_full.png', crop: MENU, click: [1169, 161], row: [1066, 143, 206, 36] },
+  { t: [10.5, 11.5], cap: 'sign in.<br/><span class="hl">continue anywhere.</span>', img: A + 'header_full.png', crop: MENU, click: [1048, 31], row: [971, 12, 154, 38] },
+];
+const END = [11.5, 14.5];
+
+/* ------------------------------------------------------------------ */
+/* Build DOM                                                           */
+/* ------------------------------------------------------------------ */
+const stage = document.getElementById('stage');
+const P = 1000; // panel width (tokens: jumpcut.panel-width)
+
+function hookUI(punched) {
+  return `
+  <div style="position:absolute; left:70px; top:560px; width:940px; height:1000px; border-radius: var(--radius-card); overflow:hidden; box-shadow: 0 30px 80px rgba(15,23,42,.18)">
+  <div class="ui a" style="${punched ? 'animation: punch .9s var(--s) both' : 'animation: jolt .35s calc(var(--s) + 1.12s) both'}">
+    <div class="top"><span class="lg"></span>My Resume<span class="prog">✓ 100% complete</span></div>
+    <div class="paper"><img src="../01-intro/assets/preview.png" alt=""></div>
+    <div class="btn">Download PDF</div>
+    <div class="dim a" style="animation: fadeIn .15s ${punched ? 'var(--s)' : 'calc(var(--s) + 1.05s)'} both"></div>
+    <div class="modal a" style="animation: ${punched ? 'fadeIn .01s var(--s)' : 'pop .35s calc(var(--s) + 1.1s)'} both">
+      <div class="k">🔒 Upgrade to download</div>
+      <div class="price">$24.99<small> / month</small></div>
+      <div class="cta2">Start free trial</div>
+      <div class="fine">Billed monthly after trial. Cancel anytime*</div>
+    </div>
+    ${punched ? '' : `<svg class="a" width="90" height="90" style="position:absolute; left: 500px; top: 860px; animation: cursorMove .6s calc(var(--s) + .35s) both, click .2s calc(var(--s) + .95s) both"><use href="#i-cursor"/></svg>`}
+  </div></div>`;
+}
+
+// Hook A: the setup
+stage.insertAdjacentHTML('beforeend', `
+<section class="scene cut hook" data-in="0" data-out="2.0" style="--s:0s">
+  <div class="cap-zone"><div class="cap a" style="animation: capIn .25s .05s both">POV: you spent<br/><span class="hl">1 hour</span> on your resume</div></div>
+  ${hookUI(false)}
+</section>`);
+// Hook B: punch-in on the price
+stage.insertAdjacentHTML('beforeend', `
+<section class="scene cut hook" data-in="2.0" data-out="3.0" style="--s:2.0s">
+  <div class="cap-zone"><div class="cap a" style="animation: capIn .2s var(--s) both">and it wants <span class="hl">$24.99</span><br/>to download it??</div></div>
+  ${hookUI(true)}
+</section>`);
+
+// Product shots
+for (const s of SHOTS) {
+  const [cx, cy, cw, ch] = s.crop, k = P / cw, H = Math.round(ch * k), dur = s.t[1] - s.t[0];
+  const imgStyle = `width:${1440 * k}px; left:${-cx * k}px; top:${-cy * k}px;`;
+  const media = s.flip
+    ? `<div class="flip" data-t0="${s.t[0]}" data-t1="${s.t[1] - 0.1}">${s.flip.map(f => `<img src="${f}" style="${imgStyle}">`).join('')}</div>`
+    : `<img src="${s.img}" style="${imgStyle}">`;
+  const at = (x, y) => `left:${(x - cx) * k}px; top:${(y - cy) * k}px;`;
+  const row = s.row ? `<div class="highlight a" style="${at(s.row[0], s.row[1])} width:${s.row[2] * k}px; height:${s.row[3] * k}px; animation: hl .15s calc(var(--s) + .5s) both"></div>` : '';
+  const cursor = s.click ? `<svg class="a" width="110" height="110" style="position:absolute; ${at(s.click[0] - 4, s.click[1] - 4)} animation: cursorMove .45s calc(var(--s) + .05s) both, click .2s calc(var(--s) + .5s) both"><use href="#i-cursor"/></svg>` : '';
+  const chip = s.chip ? `<div class="chip-label" style="left: 30px; bottom: 30px">${s.chip}</div>` : '';
+  stage.insertAdjacentHTML('beforeend', `
+  <section class="scene cut" data-in="${s.t[0]}" data-out="${s.t[1]}" style="--s:${s.t[0]}s">
+    <div class="cap-zone"><div class="cap ${s.still ? '' : 'a'}" style="${s.still ? '' : 'animation: capIn .2s var(--s) both'}">${s.cap}</div></div>
+    <div class="panel a" style="height:${H}px; top:${560 + Math.max(0, (1000 - H) / 2)}px; animation: bump var(--motion-cut-bump-dur) var(--s) both">
+      <div class="cam a" style="animation: push ${dur}s linear var(--s) both">${media}${row}${cursor}</div>
+      ${chip}
+    </div>
+  </section>`);
+}
+
+// End card
+stage.insertAdjacentHTML('beforeend', `
+<section class="scene cut endcard" data-in="${END[0]}" data-out="${END[1] + 1}" style="--s:${END[0]}s">
+  <div class="badge a" style="animation: pop .5s var(--s) both">
+    <svg width="300" height="300" style="color: var(--color-text-primary)"><use href="#i-doc"/></svg>
+    <div class="chk"><svg width="70" height="70"><use href="#i-check"/></svg></div>
+  </div>
+  <div class="cap a" style="margin-top: 70px; font-size: 76px; animation: capIn .25s calc(var(--s) + .2s) both">createfreeresume<span class="hl">.com</span></div>
+  <div class="body a" style="margin-top: 34px; animation: fadeUp .5s calc(var(--s) + .4s) both">free · no sign-up · private by default</div>
+  <div class="a" style="margin-top: 60px; animation: pop .5s calc(var(--s) + .7s) both">
+    <div class="cta a loop" style="animation: pulse 1s calc(var(--s) + 1.2s) 2 both">🔗 link in bio</div>
+  </div>
+</section>`);
+window.TIMINGS = null;
+</script>
+<script>
+  // Fixed length: hook + shots + end card.
+  window.REEL_DURATION = 14.5;
+</script>
+<script src="../_system/reel.js"></script>
+</body>
+</html>

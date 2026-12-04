@@ -24,7 +24,7 @@
   const ZOOM = parseFloat(css.getPropertyValue('--motion-scene-exit-zoom')) || 0.075;
   const scenes = [...document.querySelectorAll('.scene')];
 
-  let DURATION = Math.max(...scenes.map(s => parseFloat(s.dataset.out)));
+  let DURATION = window.REEL_DURATION || Math.max(...scenes.map(s => parseFloat(s.dataset.out)));
   if (window.TIMINGS) {
     const T = window.TIMINGS;
     DURATION = T.duration;
