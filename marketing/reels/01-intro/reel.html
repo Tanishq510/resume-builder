@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>createfreeresume.com — Intro Reel</title>
+<!--
+  Instagram Reel #1 — "Meet createfreeresume.com"
+  1080x1920, 31s. Every animation is paused and seeked by render.js,
+  so each exported frame is exact. Open in a browser to preview:
+  it autoplays once when loaded without ?render.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b1120; }
+  body { font-family: "Inter Display", "Inter", Arial, sans-serif; color: #f8fafc; -webkit-font-smoothing: antialiased; }
+
+  /* ---------- Background ---------- */
+  #bg { position: absolute; inset: 0; background: radial-gradient(1200px 900px at 50% 30%, #1e293b 0%, #0f172a 55%, #0b1120 100%); }
+  #grid { position: absolute; inset: -200px; background-image:
+      linear-gradient(rgba(148,163,184,.07) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(148,163,184,.07) 2px, transparent 2px);
+    background-size: 90px 90px; animation: gridMove 31s linear 0s both; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(120px); opacity: .45; }
+  #b1 { width: 700px; height: 700px; background: #2563eb; left: -250px; top: 150px; animation: drift1 31s ease-in-out 0s both; }
+  #b2 { width: 600px; height: 600px; background: #10b981; right: -250px; bottom: 200px; opacity: .25; animation: drift2 31s ease-in-out 0s both; }
+  @keyframes gridMove { from { transform: translateY(0); } to { transform: translateY(180px); } }
+  @keyframes drift1 { 0% { transform: translate(0,0); } 50% { transform: translate(300px,500px); } 100% { transform: translate(100px,900px); } }
+  @keyframes drift2 { 0% { transform: translate(0,0); } 50% { transform: translate(-300px,-600px); } 100% { transform: translate(-100px,-1100px); } }
+
+  /* ---------- Scene system ---------- */
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 80px; text-align: center; opacity: 0; }
+  .a { animation-fill-mode: both; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop      { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes slam     { 0% { opacity: 0; transform: scale(2.6) rotate(-14deg); } 100% { opacity: 1; transform: scale(1) rotate(-10deg); } }
+  @keyframes strike   { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes riseIn   { from { opacity: 0; transform: translateY(260px) scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes pulse    { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes shake    { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-18px); } 40% { transform: translateX(16px); } 60% { transform: translateX(-10px); } 80% { transform: translateX(6px); } }
+  @keyframes fall     { 0% { opacity: 0; transform: translateY(-260px) rotate(-8deg); } 60% { opacity: 1; transform: translateY(20px) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+  @keyframes flyRight { 0% { opacity: 0; transform: translate(-330px, 0) scale(.6); } 15% { opacity: 1; } 50% { transform: translate(0, -120px) scale(.8); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(330px, 0) scale(.5); } }
+  @keyframes flyUp    { 0% { opacity: 0; transform: translateY(260px) scale(.9); } 20% { opacity: 1; } 80% { opacity: 1; transform: translateY(-40px) scale(.55); } 100% { opacity: 0; transform: translateY(-80px) scale(.4); } }
+  @keyframes cursorMove { from { transform: translate(260px, 260px); } to { transform: translate(0,0); } }
+  @keyframes click    { 0%,100% { transform: scale(1); } 50% { transform: scale(.82); } }
+  @keyframes hl       { from { background: transparent; } to { background: rgba(37,99,235,.14); } }
+  @keyframes ring     { 0% { opacity: .8; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.2); } }
+  @keyframes typing   { from { width: 0; } to { width: 100%; } }
+  @keyframes fillBar  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes spin     { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+  .h1 { font-weight: 800; font-size: 118px; line-height: 1.02; letter-spacing: -3px; }
+  .h2 { font-weight: 800; font-size: 92px; line-height: 1.05; letter-spacing: -2px; }
+  .sub { font-weight: 500; font-size: 46px; line-height: 1.3; color: #cbd5e1; max-width: 880px; }
+  .muted { color: #94a3b8; }
+  .accent { color: #60a5fa; }
+  .green { color: #34d399; }
+  .kicker { font-family: "JetBrains Mono", monospace; font-weight: 600; font-size: 34px; letter-spacing: 4px; text-transform: uppercase; color: #60a5fa; margin-bottom: 30px; }
+  .pill { display: inline-flex; align-items: center; gap: 14px; padding: 18px 32px; border-radius: 999px; background: rgba(148,163,184,.12); border: 2px solid rgba(148,163,184,.25); font-size: 38px; font-weight: 600; color: #e2e8f0; }
+  .card { background: #fff; color: #0f172a; border-radius: 32px; box-shadow: 0 40px 120px rgba(0,0,0,.55); overflow: hidden; }
+  .browser { width: 940px; border-radius: 28px; background: #e2e8f0; box-shadow: 0 50px 140px rgba(0,0,0,.6); overflow: hidden; }
+  .browser .bar { height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 26px; background: #f1f5f9; border-bottom: 2px solid #e2e8f0; }
+  .browser .dot { width: 18px; height: 18px; border-radius: 50%; }
+  .browser .url { margin-left: 18px; flex: 1; height: 40px; border-radius: 20px; background: #fff; color: #475569; font-size: 24px; font-weight: 500; display: flex; align-items: center; padding-left: 22px; }
+  .browser img { display: block; width: 100%; }
+  .check { display: inline-flex; width: 56px; height: 56px; border-radius: 50%; background: #10b981; align-items: center; justify-content: center; flex: none; }
+  .x { display: inline-flex; width: 56px; height: 56px; border-radius: 50%; background: #ef4444; align-items: center; justify-content: center; flex: none; }
+  .row { display: flex; align-items: center; gap: 26px; font-size: 50px; font-weight: 700; text-align: left; }
+  .stack { display: flex; flex-direction: column; gap: 34px; align-items: flex-start; }
+  .logo { width: 180px; height: 180px; border-radius: 44px; background: #f8fafc; display: flex; align-items: center; justify-content: center; box-shadow: 0 30px 80px rgba(37,99,235,.35); }
+</style>
+</head>
+<body>
+<div id="bg"><div id="grid"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div></div>
+
+<!-- Re-usable icons -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 2.8h8.5L19.5 7v12.4a1.8 1.8 0 0 1-1.8 1.8H7a1.8 1.8 0 0 1-1.8-1.8V4.6A1.8 1.8 0 0 1 7 2.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 9h6.5M9 12.5h6.5M9 16h3.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.4" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4.2 4.2 0 0 0 .6-8.36A6 6 0 0 0 6.4 9.2 4.7 4.7 0 0 0 7 18.5z" fill="currentColor"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M4 2.5l15 9-6.6 1.6 3.9 7-2.8 1.5-3.9-7L4.6 19z" fill="#0f172a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="13.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 21h6M12 16.5V21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ S1 HOOK 0 – 3.4 ============ -->
+<section class="scene" data-in="0" data-out="3.4" style="--s:0s">
+  <div class="h1 a" style="animation: fadeUp .6s calc(var(--s) + .1s) both">Still paying</div>
+  <div class="h1 a" style="animation: fadeUp .6s calc(var(--s) + .35s) both">to download</div>
+  <div class="h1 a accent" style="animation: fadeUp .6s calc(var(--s) + .6s) both">your own resume?</div>
+
+  <div style="position:relative; margin-top: 90px;">
+    <div class="card a" style="width: 760px; padding: 46px 52px; text-align:left; animation: riseIn .7s calc(var(--s) + 1.0s) both, shake .5s calc(var(--s) + 2.25s) both">
+      <div style="font-size: 30px; font-weight: 700; color:#b45309; letter-spacing: 2px; text-transform: uppercase;">🔒 Upgrade to download</div>
+      <div style="font-size: 54px; font-weight: 800; margin-top: 16px; position:relative; display:inline-block">
+        $24.99 / month
+        <div class="a" style="position:absolute; left:-10px; right:-10px; top:50%; height:10px; background:#ef4444; border-radius:6px; transform-origin:left; animation: strike .35s calc(var(--s) + 2.1s) both"></div>
+      </div>
+      <div style="font-size: 30px; color:#64748b; margin-top: 12px;">Account required • Card required</div>
+    </div>
+    <div class="a" style="position:absolute; right:-50px; top:-120px; padding: 14px 34px; border: 10px solid #ef4444; color:#ef4444; border-radius: 20px; font-size: 76px; font-weight: 900; letter-spacing: 4px; background: rgba(15,23,42,.85); animation: slam .3s calc(var(--s) + 2.25s) both">NOPE.</div>
+  </div>
+</section>
+
+<!-- ============ S2 BRAND 3.4 – 6.0 ============ -->
+<section class="scene" data-in="3.4" data-out="6.0" style="--s:3.4s">
+  <div class="kicker a" style="animation: fadeIn .5s calc(var(--s) + .1s) both">Meet</div>
+  <div class="logo a" style="animation: pop .7s calc(var(--s) + .25s) both">
+    <svg width="120" height="120" style="color:#0f172a"><use href="#i-doc"/></svg>
+  </div>
+  <div class="h2 a" style="margin-top: 60px; animation: fadeUp .7s calc(var(--s) + .55s) both">createfreeresume<span class="accent">.com</span></div>
+  <div class="sub a" style="margin-top: 34px; animation: fadeUp .7s calc(var(--s) + .85s) both">A resume builder that is actually<br/><b style="color:#fff">100% free.</b></div>
+</section>
+
+<!-- ============ S3 NO SIGN-UP 6.0 – 10.0 ============ -->
+<section class="scene" data-in="6.0" data-out="10.0" style="--s:6s; justify-content:flex-start; padding-top: 250px;">
+  <div class="kicker a" style="animation: fadeIn .4s calc(var(--s) + .05s) both">01</div>
+  <div class="h1 a" style="animation: fadeUp .6s calc(var(--s) + .1s) both">No sign-up.</div>
+  <div class="sub a" style="margin-top: 26px; animation: fadeUp .6s calc(var(--s) + .3s) both">Open the site and start typing.<br/>That's it.</div>
+  <div style="display:flex; gap: 18px; margin-top: 46px;">
+    <div class="pill a" style="animation: pop .5s calc(var(--s) + .7s) both"><span class="x" style="width:44px;height:44px"><svg width="26" height="26"><use href="#i-x"/></svg></span>Email</div>
+    <div class="pill a" style="animation: pop .5s calc(var(--s) + .85s) both"><span class="x" style="width:44px;height:44px"><svg width="26" height="26"><use href="#i-x"/></svg></span>Password</div>
+    <div class="pill a" style="animation: pop .5s calc(var(--s) + 1.0s) both"><span class="x" style="width:44px;height:44px"><svg width="26" height="26"><use href="#i-x"/></svg></span>Account</div>
+  </div>
+  <div class="browser a" style="margin-top: 70px; animation: riseIn .9s calc(var(--s) + 1.0s) both">
+    <div class="bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">🔒 createfreeresume.com</span></div>
+    <img src="assets/editor_crop.png" alt="" />
+  </div>
+</section>
+
+<!-- ============ S4 NO PAYWALL 10.0 – 14.0 ============ -->
+<section class="scene" data-in="10.0" data-out="14.0" style="--s:10s; justify-content:flex-start; padding-top: 250px;">
+  <div class="kicker a" style="animation: fadeIn .4s calc(var(--s) + .05s) both">02</div>
+  <div class="h1 a" style="animation: fadeUp .6s calc(var(--s) + .1s) both">No paywall.</div>
+  <div class="sub a" style="margin-top: 26px; animation: fadeUp .6s calc(var(--s) + .3s) both">Download your PDF free.<br/>Unlimited times. No watermark.</div>
+
+  <div style="position:relative; margin-top: 90px;">
+    <div class="card a" style="width: 900px; animation: riseIn .8s calc(var(--s) + .6s) both; position:relative">
+      <img src="assets/dlmenu.png" alt="" style="display:block; width:100%" />
+      <div class="a" style="position:absolute; left: 274px; top: 118px; width: 386px; height: 72px; border-radius: 14px; animation: hl .2s calc(var(--s) + 1.95s) both"></div>
+    </div>
+    <svg class="a" width="90" height="90" style="position:absolute; left: 520px; top: 140px; animation: cursorMove .8s calc(var(--s) + 1.1s) both, click .25s calc(var(--s) + 1.95s) both"><use href="#i-cursor"/></svg>
+  </div>
+
+  <div class="a" style="margin-top: 70px; display:flex; align-items:center; gap: 30px; background: rgba(16,185,129,.12); border: 3px solid rgba(52,211,153,.5); padding: 30px 46px; border-radius: 30px; animation: fall .7s calc(var(--s) + 2.25s) both">
+    <div style="width: 96px; height: 120px; background:#fff; border-radius: 12px; position:relative; display:flex; align-items:flex-end; justify-content:center; padding-bottom:16px">
+      <span style="background:#ef4444; color:#fff; font-size: 22px; font-weight: 800; padding: 4px 10px; border-radius: 6px">PDF</span>
+    </div>
+    <div style="text-align:left">
+      <div style="font-size: 46px; font-weight: 800">Jordan_Lee_Resume.pdf</div>
+      <div style="font-size: 34px; color:#34d399; font-weight: 600; margin-top: 6px">✓ Downloaded • $0.00</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S5 PRIVATE 14.0 – 18.0 ============ -->
+<section class="scene" data-in="14.0" data-out="18.0" style="--s:14s">
+  <div class="kicker a" style="animation: fadeIn .4s calc(var(--s) + .05s) both">03</div>
+  <div style="position:relative; width: 300px; height: 300px; display:flex; align-items:center; justify-content:center;">
+    <div class="a" style="position:absolute; inset:0; border-radius:50%; border: 6px solid #34d399; animation: ring 1.4s calc(var(--s) + .6s) both"></div>
+    <div class="a" style="position:absolute; inset:0; border-radius:50%; border: 6px solid #34d399; animation: ring 1.4s calc(var(--s) + 1.1s) both"></div>
+    <div class="a" style="width: 240px; height: 240px; border-radius: 50%; background: linear-gradient(160deg,#10b981,#047857); display:flex; align-items:center; justify-content:center; box-shadow: 0 30px 90px rgba(16,185,129,.45); animation: pop .7s calc(var(--s) + .2s) both">
+      <svg width="130" height="130" style="color:#fff"><use href="#i-lock"/></svg>
+    </div>
+  </div>
+  <div class="h1 a" style="margin-top: 70px; animation: fadeUp .6s calc(var(--s) + .4s) both">Your data<br/>stays <span class="green">yours.</span></div>
+  <div class="sub a" style="margin-top: 30px; animation: fadeUp .6s calc(var(--s) + .65s) both">Saved in your own browser by default — not on our servers.</div>
+  <div class="stack" style="margin-top: 60px;">
+    <div class="row a" style="animation: fadeUp .5s calc(var(--s) + 1.3s) both"><span class="check"><svg width="34" height="34"><use href="#i-check"/></svg></span>Resume stays on your device</div>
+    <div class="row a" style="animation: fadeUp .5s calc(var(--s) + 1.55s) both"><span class="check"><svg width="34" height="34"><use href="#i-check"/></svg></span>We never sell your data</div>
+    <div class="row a" style="animation: fadeUp .5s calc(var(--s) + 1.8s) both"><span class="check"><svg width="34" height="34"><use href="#i-check"/></svg></span>No AI rewriting your words</div>
+  </div>
+</section>
+
+<!-- ============ S6 GOOGLE DRIVE 18.0 – 21.6 ============ -->
+<section class="scene" data-in="18.0" data-out="21.6" style="--s:18s; justify-content:flex-start; padding-top: 250px;">
+  <div class="kicker a" style="animation: fadeIn .4s calc(var(--s) + .05s) both">04</div>
+  <div class="h2 a" style="animation: fadeUp .6s calc(var(--s) + .1s) both">Save straight to<br/><span class="accent">Google Drive.</span></div>
+  <div class="sub a" style="margin-top: 26px; animation: fadeUp .6s calc(var(--s) + .3s) both">One click. Your resume, backed up.</div>
+
+  <div style="position:relative; margin-top: 70px;">
+    <div class="card a" style="width: 900px; animation: riseIn .8s calc(var(--s) + .5s) both; position:relative">
+      <img src="assets/dlmenu.png" alt="" style="display:block; width:100%" />
+      <div class="a" style="position:absolute; left: 274px; top: 268px; width: 386px; height: 72px; border-radius: 14px; animation: hl .2s calc(var(--s) + 1.6s) both"></div>
+    </div>
+    <svg class="a" width="90" height="90" style="position:absolute; left: 610px; top: 290px; animation: cursorMove .7s calc(var(--s) + .85s) both, click .25s calc(var(--s) + 1.6s) both"><use href="#i-cursor"/></svg>
+  </div>
+
+  <div style="position:relative; margin-top: 60px; width: 900px; height: 320px; display:flex; align-items:center; justify-content:center;">
+    <div class="a" style="position:absolute; width: 90px; height: 112px; background:#fff; border-radius: 10px; color:#0f172a; display:flex; align-items:center; justify-content:center; animation: flyUp 1.0s calc(var(--s) + 1.8s) both"><svg width="64" height="64"><use href="#i-doc"/></svg></div>
+    <div class="a" style="display:flex; flex-direction:column; align-items:center; animation: pop .6s calc(var(--s) + 1.7s) both">
+      <svg width="240" height="240" style="color:#e2e8f0"><use href="#i-cloud"/></svg>
+      <div class="a" style="font-size: 40px; font-weight: 700; color:#34d399; margin-top: -30px; animation: fadeIn .3s calc(var(--s) + 2.7s) both">✓ Saved to My Drive</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S7 CLOUD SYNC 21.6 – 26.0 ============ -->
+<section class="scene" data-in="21.6" data-out="26.0" style="--s:21.6s">
+  <div class="kicker a" style="animation: fadeIn .4s calc(var(--s) + .05s) both">05</div>
+  <div class="h2 a" style="animation: fadeUp .6s calc(var(--s) + .1s) both">Start at work.<br/><span class="accent">Finish at home.</span></div>
+  <div class="sub a" style="margin-top: 30px; animation: fadeUp .6s calc(var(--s) + .3s) both">Sign in with Google to save to the cloud and continue on any computer.</div>
+
+  <div style="position:relative; width: 940px; height: 520px; margin-top: 80px;">
+    <!-- Device A -->
+    <div class="a" style="position:absolute; left:0; top: 40px; width: 380px; text-align:center; animation: fadeUp .6s calc(var(--s) + .6s) both">
+      <div style="width: 380px; height: 260px; border-radius: 22px; border: 8px solid #cbd5e1; background:#fff; overflow:hidden"><img src="assets/preview.png" style="width:100%" alt=""/></div>
+      <div style="width: 30px; height: 50px; background:#cbd5e1; margin: 0 auto"></div>
+      <div style="width: 160px; height: 14px; background:#cbd5e1; border-radius: 8px; margin: 0 auto"></div>
+      <div style="font-size: 34px; font-weight: 700; margin-top: 24px; color:#e2e8f0">💼 Office desktop</div>
+    </div>
+    <!-- Device B -->
+    <div class="a" style="position:absolute; right:0; top: 40px; width: 380px; text-align:center; animation: fadeUp .6s calc(var(--s) + .75s) both">
+      <div style="width: 380px; height: 260px; border-radius: 22px; border: 8px solid #cbd5e1; background:#f1f5f9; overflow:hidden; position:relative">
+        <img class="a" src="assets/preview.png" style="width:100%; animation: fadeIn .4s calc(var(--s) + 2.4s) both" alt=""/>
+      </div>
+      <div style="width: 30px; height: 50px; background:#cbd5e1; margin: 0 auto"></div>
+      <div style="width: 160px; height: 14px; background:#cbd5e1; border-radius: 8px; margin: 0 auto"></div>
+      <div style="font-size: 34px; font-weight: 700; margin-top: 24px; color:#e2e8f0">🏠 Home laptop</div>
+    </div>
+    <!-- Cloud in middle -->
+    <div class="a" style="position:absolute; left: 50%; top: -30px; margin-left: -80px; color:#60a5fa; animation: pop .6s calc(var(--s) + 1.0s) both">
+      <svg width="160" height="160"><use href="#i-cloud"/></svg>
+    </div>
+    <!-- flying doc -->
+    <div class="a" style="position:absolute; left: 50%; top: 150px; margin-left: -45px; width: 90px; height: 112px; background:#fff; border-radius: 10px; color:#0f172a; display:flex; align-items:center; justify-content:center; box-shadow: 0 20px 50px rgba(0,0,0,.5); animation: flyRight 1.3s calc(var(--s) + 1.2s) both"><svg width="64" height="64"><use href="#i-doc"/></svg></div>
+    <div class="a" style="position:absolute; left:0; right:0; bottom: -40px; font-size: 40px; font-weight: 700; color:#34d399; animation: fadeUp .5s calc(var(--s) + 2.6s) both">✓ Picked up right where you left off</div>
+  </div>
+</section>
+
+<!-- ============ S8 MORE FEATURES 26.0 – 28.6 ============ -->
+<section class="scene" data-in="26.0" data-out="28.6" style="--s:26s">
+  <div class="h2 a" style="animation: fadeUp .5s calc(var(--s) + .05s) both">And that's not all…</div>
+  <div class="stack" style="margin-top: 80px; gap: 30px;">
+    <div class="row a" style="animation: fadeUp .45s calc(var(--s) + .35s) both"><span class="check"><svg width="34" height="34"><use href="#i-check"/></svg></span>Upload your old resume → auto-fill</div>
+    <div class="row a" style="animation: fadeUp .45s calc(var(--s) + .6s) both"><span class="check"><svg width="34" height="34"><use href="#i-check"/></svg></span>4 ATS-friendly templates</div>
+    <div class="row a" style="animation: fadeUp .45s calc(var(--s) + .85s) both"><span class="check"><svg width="34" height="34"><use href="#i-check"/></svg></span>Live preview as you type</div>
+    <div class="row a" style="animation: fadeUp .45s calc(var(--s) + 1.1s) both"><span class="check"><svg width="34" height="34"><use href="#i-check"/></svg></span>Drag &amp; drop sections</div>
+    <div class="row a" style="animation: fadeUp .45s calc(var(--s) + 1.35s) both"><span class="check"><svg width="34" height="34"><use href="#i-check"/></svg></span>Export PDF or Markdown</div>
+  </div>
+</section>
+
+<!-- ============ S9 CTA 28.6 – 32.0 ============ -->
+<section class="scene" data-in="28.6" data-out="32.5" style="--s:28.6s">
+  <div class="logo a" style="animation: pop .7s calc(var(--s) + .1s) both">
+    <svg width="120" height="120" style="color:#0f172a"><use href="#i-doc"/></svg>
+  </div>
+  <div class="h1 a" style="margin-top: 60px; animation: fadeUp .6s calc(var(--s) + .3s) both">Build yours<br/><span class="accent">free.</span></div>
+  <div class="sub a" style="margin-top: 30px; animation: fadeUp .6s calc(var(--s) + .5s) both">No sign-up • No paywall • Private</div>
+  <div class="a" style="margin-top: 70px; animation: pop .6s calc(var(--s) + .8s) both">
+    <div class="a" style="padding: 34px 60px; border-radius: 999px; background: #f8fafc; color:#0f172a; font-size: 54px; font-weight: 800; box-shadow: 0 30px 80px rgba(96,165,250,.35); animation: pulse 1.1s calc(var(--s) + 1.4s) 3 both">createfreeresume.com</div>
+  </div>
+  <div class="a" style="margin-top: 40px; font-size: 40px; font-weight: 600; color:#94a3b8; animation: fadeIn .5s calc(var(--s) + 1.2s) both">🔗 Link in bio</div>
+</section>
+
+<script>
+  const DURATION = 32.0;
+  const FADE = 0.3;
+  const scenes = [...document.querySelectorAll('.scene')];
+
+  // Pause every CSS animation; render(t) seeks them all to time t (seconds).
+  function render(t) {
+    for (const s of scenes) {
+      const a = parseFloat(s.dataset.in), b = parseFloat(s.dataset.out);
+      let o = 0;
+      if (t >= a && t < b) {
+        o = Math.min(1, (t - a) / FADE, (b - t) / FADE);
+        if (a === 0) o = Math.min(1, (b - t) / FADE);
+      }
+      s.style.opacity = o;
+      s.style.visibility = o > 0 ? 'visible' : 'hidden';
+      // Slight push-out zoom while leaving
+      s.style.transform = (t > b - FADE && t < b) ? `scale(${1 + (t - (b - FADE)) * 0.25})` : 'none';
+    }
+    for (const anim of document.getAnimations()) {
+      anim.pause();
+      anim.currentTime = t * 1000;
+    }
+  }
+  window.render = render;
+  window.DURATION = DURATION;
+
+  // Preview mode: play in real time when opened directly.
+  if (!location.search.includes('render')) {
+    const start = performance.now();
+    (function loop(now) {
+      const t = ((now - start) / 1000) % DURATION;
+      render(t);
+      requestAnimationFrame(loop);
+    })(start);
+  } else {
+    render(0);
+  }
+</script>
+</body>
+</html>
