@@ -1,0 +1,75 @@
+{
+ "name": {
+  "x": 65,
+  "y": 393.375,
+  "width": 305,
+  "height": 38
+ },
+ "title": {
+  "x": 382,
+  "y": 393.375,
+  "width": 305,
+  "height": 38
+ },
+ "preview": {
+  "x": 749,
+  "y": 132,
+  "width": 630,
+  "height": 1446.0625
+ },
+ "typeFrames": 29,
+ "tpl_Classic": {
+  "x": 223.5,
+  "y": 162,
+  "width": 146.5,
+  "height": 95.375
+ },
+ "tpl_Minimal": {
+  "x": 382,
+  "y": 162,
+  "width": 146.5,
+  "height": 95.375
+ },
+ "tpl_Compact": {
+  "x": 540.5,
+  "y": 162,
+  "width": 146.5,
+  "height": 95.375
+ },
+ "tpl_Modern": {
+  "x": 65,
+  "y": 162,
+  "width": 146.5,
+  "height": 95.375
+ },
+ "download": {
+  "x": 1132.921875,
+  "y": 13,
+  "width": 140.265625,
+  "height": 36
+ },
+ "dl_pdf": {
+  "x": 1066.1875,
+  "y": 62,
+  "width": 206,
+  "height": 36
+ },
+ "dl_drive": {
+  "x": 1066.1875,
+  "y": 143,
+  "width": 206,
+  "height": 36
+ },
+ "save_account": {
+  "x": 971.515625,
+  "y": 12,
+  "width": 153.40625,
+  "height": 38
+ },
+ "signin": {
+  "x": 1327.1875,
+  "y": 14,
+  "width": 68.8125,
+  "height": 34
+ }
+}

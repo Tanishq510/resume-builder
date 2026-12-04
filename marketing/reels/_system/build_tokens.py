@@ -53,8 +53,8 @@ for k, v in T["motion"].items():
         out.append(f"  --motion-ease: {v};")
     elif k == "enter-offset":
         out.append(f"  --motion-enter-offset: {px(v)};")
-    elif k == "scene-exit-zoom":
-        out.append(f"  --motion-scene-exit-zoom: {v};")
+    elif k in ("scene-exit-zoom", "cut-bump", "shot-push"):  # unitless scale amounts
+        out.append(f"  --motion-{k}: {v};")
     else:
         out.append(f"  --motion-{k}: {v}s;")
 

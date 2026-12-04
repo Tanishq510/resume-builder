@@ -42,6 +42,10 @@
   --color-pill-bg: rgba(148, 163, 184, 0.12);
   --color-pill-border: rgba(148, 163, 184, 0.25);
   --color-scrim: rgba(15, 23, 42, 0.85);
+  --color-caption-fill: #ffffff;
+  --color-caption-stroke: #000000;
+  --color-caption-highlight: #fbbf24;
+  --color-flash: #ffffff;
 
   /* font */
   --font-family-display: "Inter Display", "Inter", Arial, sans-serif;
@@ -84,6 +88,10 @@
   --type-label-weight: 700;
   --type-label-line-height: 1.2;
   --type-label-tracking: 2px;
+  --type-caption-size: 84px;
+  --type-caption-weight: 900;
+  --type-caption-line-height: 1.08;
+  --type-caption-tracking: -1px;
 
   /* space */
   --space-2xs: 12px;
@@ -122,4 +130,8 @@
   --motion-scene-fade: 0.3s;
   --motion-scene-exit-zoom: 0.075;
   --motion-enter-offset: 70px;
+  --motion-cut-bump: 0.06;
+  --motion-cut-bump-dur: 0.15s;
+  --motion-shot-push: 0.05;
+  --motion-flash-dur: 0.16s;
 }

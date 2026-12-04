@@ -44,11 +44,25 @@
     for (const s of scenes) {
       const a = parseFloat(s.dataset.in), b = parseFloat(s.dataset.out);
       let o = 0;
+      if (s.classList.contains('cut')) {
+        // Jump-cut format: hard on/off, no fade, no exit zoom.
+        o = (t >= a && t < b) ? 1 : 0;
+        s.style.opacity = o;
+        s.style.visibility = o ? 'visible' : 'hidden';
+        continue;
+      }
       if (t >= a && t < b) o = a === 0 ? Math.min(1, (b - t) / FADE) : Math.min(1, (t - a) / FADE, (b - t) / FADE);
       s.style.opacity = o;
       s.style.visibility = o > 0 ? 'visible' : 'hidden';
       s.style.transform = (t > b - FADE && t < b) ? `scale(${1 + ((t - (b - FADE)) / FADE) * ZOOM})` : 'none';
     }
+    // Flipbooks: <div class="flip" data-t0 data-t1> with child <img>s, one shown at a time.
+    for (const f of document.querySelectorAll('.flip')) {
+      const imgs = f.children, t0 = +f.dataset.t0, t1 = +f.dataset.t1;
+      const k = Math.max(0, Math.min(imgs.length - 1, Math.floor((t - t0) / (t1 - t0) * imgs.length)));
+      for (let i = 0; i < imgs.length; i++) imgs[i].style.visibility = i === k ? 'visible' : 'hidden';
+    }
+    for (const h of (window.reelHooks || [])) h(t);
     for (const anim of document.getAnimations()) {
       anim.pause();
       anim.currentTime = t * 1000;

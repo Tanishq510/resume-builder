@@ -83,3 +83,24 @@ body { font-family: var(--font-family-display); color: var(--color-text-primary)
 .device-neck { width: 30px; height: 50px; background: var(--color-device-frame); margin: 0 auto; }
 .device-foot { width: 160px; height: 14px; background: var(--color-device-frame); border-radius: 8px; margin: 0 auto; }
 .highlight { position: absolute; border-radius: 14px; }
+
+/* =====================================================================
+   FORMAT B: JUMP-CUT (hook clip → hard cut → product shots on the beat)
+   ===================================================================== */
+.cap { font-family: var(--font-family-display); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight);
+       line-height: var(--type-caption-line-height); letter-spacing: var(--type-caption-tracking); color: var(--color-caption-fill);
+       -webkit-text-stroke: 16px var(--color-caption-stroke); paint-order: stroke fill; text-align: center; }
+.cap .hl { color: var(--color-caption-highlight); }
+.cap-zone { position: absolute; left: var(--canvas-padding-x); right: var(--canvas-padding-x); top: 300px; display: flex; justify-content: center; z-index: 5; }
+.panel { position: absolute; left: 40px; width: 1000px; top: 620px; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-browser); background: var(--color-card-bg); }
+.panel .cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.panel .cam img, .flip img { position: absolute; display: block; }
+.flip { position: absolute; inset: 0; }
+.flash { position: absolute; inset: 0; background: var(--color-flash); opacity: 0; z-index: 50; pointer-events: none; }
+.chip-label { position: absolute; padding: 14px 30px; border-radius: var(--radius-pill); background: var(--color-card-text); color: var(--color-text-primary); font-size: 40px; font-weight: 800; }
+@keyframes bump  { from { transform: scale(calc(1 + var(--motion-cut-bump))); } to { transform: scale(1); } }
+@keyframes push  { from { transform: scale(1); } to { transform: scale(calc(1 + var(--motion-shot-push))); } }
+@keyframes capIn { 0% { opacity: 0; transform: scale(.6) rotate(-3deg); } 100% { opacity: 1; transform: none; } }
+@keyframes flashK { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes punch { from { transform: scale(1); } to { transform: scale(1.9); } }
+@keyframes jolt  { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-14px,10px); } 50% { transform: translate(12px,-8px); } 75% { transform: translate(-6px,4px); } }
