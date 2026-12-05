@@ -61,3 +61,23 @@ body {
     width: 100%;
   }
 }
+
+/* ── Resume score sign-up gate ─────────────────────────────────────────
+   Everything about the gate hangs off one class on the score card:
+   `score-gated`. Remove that class (ResumeScoreCard.tsx) and the score is
+   fully visible again and the sign-up overlay disappears — no other change
+   needed. */
+.score-gate-overlay {
+  display: none;
+}
+.score-gated {
+  position: relative;
+}
+.score-gated .score-gate-content {
+  filter: blur(6px);
+  pointer-events: none;
+  user-select: none;
+}
+.score-gated .score-gate-overlay {
+  display: flex;
+}

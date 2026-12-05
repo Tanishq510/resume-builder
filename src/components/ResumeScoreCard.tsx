@@ -1,9 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, CircleCheck, CircleAlert, Gauge } from "lucide-react";
+import { ChevronDown, CircleCheck, CircleAlert, Gauge, Lock } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { scoreResume } from "@/lib/resumeScore";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
+import { GoogleIcon } from "@/components/auth/GoogleIcon";
+import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 
 // Literal class strings so Tailwind picks them up.
 const TONE = {
@@ -48,6 +53,11 @@ export function ResumeScoreCard() {
   const resume = useResumeStore((s) => s.resume);
   const isSamplePreview = useResumeStore((s) => s.isSamplePreview);
   const [open, setOpen] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+  const { user } = useAuth();
+  // Signed-out users see a blurred score and a sign-up prompt. The gate is
+  // purely the `score-gated` CSS class (see globals.css) — drop it to undo.
+  const gated = !user;
   const result = useMemo(() => scoreResume(resume), [resume]);
   const tone = TONE[result.grade];
 
@@ -56,11 +66,55 @@ export function ResumeScoreCard() {
     .sort((a, b) => b.maxPoints - b.points - (a.maxPoints - a.points));
   const done = result.checks.filter((c) => c.points >= c.maxPoints);
 
+  function handleSignUp() {
+    trackEvent("score_gate_signup_click");
+    setRedirecting(true);
+    // Same return-to mechanism as the Sync button: DashboardClient sends
+    // the user back here after the Google round-trip.
+    sessionStorage.setItem(
+      "postAuthReturnTo",
+      `${window.location.pathname}${window.location.search}`
+    );
+    void createClient().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+  }
+
   return (
     <div
       data-tour="resume-score"
-      className="mb-3 rounded-lg border border-slate-200 bg-white shadow-sm"
+      className={`mb-3 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm ${
+        gated ? "score-gated" : ""
+      }`}
     >
+      {redirecting && <AuthTransitionOverlay message="Redirecting to Google…" />}
+      <div className="score-gate-overlay absolute inset-0 z-10 items-center justify-between gap-3 bg-white/60 px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white">
+            <Lock size={15} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-slate-900">
+              Your resume score is ready
+            </p>
+            <p className="text-xs text-slate-600">
+              Sign up free to see your score and how to improve it.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleSignUp}
+          className="flex shrink-0 items-center gap-2 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white">
+            <GoogleIcon size={13} />
+          </span>
+          Sign up to see score
+        </button>
+      </div>
+      <div className="score-gate-content" aria-hidden={gated || undefined}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -131,6 +185,7 @@ export function ResumeScoreCard() {
           </p>
         </div>
       )}
+      </div>
     </div>
   );
 }
