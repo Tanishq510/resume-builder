@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, CloudUpload, Download, FileDown, Loader2 } from "lucide-react";
+import {
+  ChevronDown,
+  CloudUpload,
+  Download,
+  FileDown,
+  FileJson,
+  Loader2,
+} from "lucide-react";
 import { pdf } from "@react-pdf/renderer";
 import { useResumeStore } from "@/store/resumeStore";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -9,6 +16,7 @@ import { useDialogs } from "@/components/ui/DialogProvider";
 import { createClient } from "@/lib/supabase/client";
 import { ResumeDocument } from "@/components/pdf/ResumeDocument";
 import { resumeToMarkdown } from "@/lib/exportMarkdown";
+import { resumeToJson } from "@/lib/resumeJson";
 import { trackEvent } from "@/lib/analytics";
 import { hasCustomHeadings } from "@/lib/sectionHeadings";
 import type { ResumeData } from "@/types/resume";
@@ -120,6 +128,21 @@ export function DownloadButton() {
     trackEvent("resume_download", {
       template: templateId,
       method: "markdown",
+      sections_filled: countFilledSections(resume),
+      headings_customized: hasCustomHeadings(headingOverrides),
+    });
+  };
+
+  const handleDownloadJson = () => {
+    setOpen(false);
+    const json = resumeToJson({ resume, templateId, sectionOrder, headingOverrides });
+    downloadBlob(
+      new Blob([json], { type: "application/json;charset=utf-8" }),
+      `${baseFileName(resume.personalInfo.fullName)}-resume.json`
+    );
+    trackEvent("resume_download", {
+      template: templateId,
+      method: "json",
       sections_filled: countFilledSections(resume),
       headings_customized: hasCustomHeadings(headingOverrides),
     });
@@ -294,6 +317,15 @@ export function DownloadButton() {
             className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
           >
             <FileDown size={14} /> Download Markdown
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleDownloadJson}
+            title="A backup you can re-import later via More → Upload resume"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+          >
+            <FileJson size={14} /> Download JSON
           </button>
           <div className="my-1 border-t border-slate-100" />
           <button

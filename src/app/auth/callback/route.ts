@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { claimWelcomeEmail, sendWelcomeEmail } from "@/lib/email/welcome";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -20,6 +21,13 @@ export async function GET(request: Request) {
           .from("profiles")
           .update({ drive_refresh_token: driveRefreshToken })
           .eq("id", data.session.user.id);
+      }
+      // One-time welcome email for brand-new accounts. The claim is a quick
+      // conditional update done now (while the session is fresh); the actual
+      // render + SMTP send runs after the redirect so sign-in isn't slowed.
+      const user = data.session?.user;
+      if (user && (await claimWelcomeEmail(supabase, user.id))) {
+        after(() => sendWelcomeEmail(supabase, user, origin));
       }
       return NextResponse.redirect(`${origin}${next}`);
     }

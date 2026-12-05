@@ -16,6 +16,7 @@ import { useResumeStore } from "@/store/resumeStore";
 import { useOnboardingStore } from "@/store/onboardingStore";
 import { extractTextFromFile } from "@/lib/fileText";
 import { parseResumeText } from "@/lib/resumeParser";
+import { parseResumeJson } from "@/lib/resumeJson";
 import { useDialogs } from "@/components/ui/DialogProvider";
 
 type ImportStatus =
@@ -55,6 +56,7 @@ export function MoreMenu() {
   const importResume = useResumeStore((s) => s.importResume);
   const loadSample = useResumeStore((s) => s.loadSample);
   const clearAll = useResumeStore((s) => s.clearAll);
+  const restoreSnapshot = useResumeStore((s) => s.restoreSnapshot);
   const isSamplePreview = useResumeStore((s) => s.isSamplePreview);
   const openOverview = useOnboardingStore((s) => s.openOverview);
   const { confirm } = useDialogs();
@@ -90,6 +92,28 @@ export function MoreMenu() {
 
   const handleFile = async (file: File) => {
     flashImportStatus({ state: "loading" });
+    if (file.name.toLowerCase().endsWith(".json") || file.type === "application/json") {
+      try {
+        const snapshot = parseResumeJson(await file.text());
+        const proceed = await confirm({
+          title: "Restore from JSON backup?",
+          message: `Replace everything in the editor (content, format, section order and headings) with "${file.name}"?`,
+          confirmLabel: "Restore",
+        });
+        if (!proceed) {
+          flashImportStatus({ state: "idle" });
+          return;
+        }
+        restoreSnapshot(snapshot);
+        flashImportStatus({ state: "success", message: "Restored from JSON backup." });
+      } catch (err) {
+        flashImportStatus({
+          state: "error",
+          message: err instanceof Error ? err.message : "Couldn't read that file.",
+        });
+      }
+      return;
+    }
     try {
       const text = await extractTextFromFile(file);
       const parsed = parseResumeText(text);
@@ -181,7 +205,7 @@ export function MoreMenu() {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
+        accept=".pdf,.docx,.txt,.md,.json,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];

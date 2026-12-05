@@ -22,6 +22,7 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          welcome_email_sent_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -31,6 +32,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          welcome_email_sent_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -39,6 +41,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          welcome_email_sent_at?: string | null
         }
         Relationships: []
       }

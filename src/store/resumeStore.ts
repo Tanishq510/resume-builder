@@ -82,6 +82,14 @@ interface ResumeStore {
   loadSample: () => void;
   clearAll: () => void;
   importResume: (parsed: ParsedResume) => void;
+  // Restores a full snapshot from a JSON export (content + layout + order +
+  // headings). Unlike importResume, nothing from the current resume is kept.
+  restoreSnapshot: (snapshot: {
+    resume: ResumeData;
+    templateId: TemplateId;
+    sectionOrder: SectionId[];
+    headingOverrides: Partial<Record<HeadingKey, string>>;
+  }) => void;
 
   // From the /templates gallery. "content" replaces the editor with the
   // template's starter content (sample text the user edits); "style" keeps
@@ -476,6 +484,15 @@ export const useResumeStore = create<ResumeStore>()(
           syncStatus: "idle",
         });
       },
+
+      restoreSnapshot: (snapshot) =>
+        set({
+          resume: snapshot.resume,
+          templateId: snapshot.templateId,
+          sectionOrder: snapshot.sectionOrder,
+          headingOverrides: snapshot.headingOverrides,
+          isSamplePreview: false,
+        }),
 
       importResume: (parsed) =>
         set((state) => ({

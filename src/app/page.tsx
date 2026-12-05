@@ -17,6 +17,7 @@ import { CertificatesForm } from "@/components/editor/CertificatesForm";
 import { AchievementsForm } from "@/components/editor/AchievementsForm";
 import { ReorderableSection } from "@/components/editor/ReorderableSection";
 import { ResumePreview } from "@/components/preview/ResumePreview";
+import { ResumeScoreCard } from "@/components/ResumeScoreCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Onboarding } from "@/components/onboarding/Onboarding";
 import { faqItems } from "@/lib/faq";
@@ -88,6 +89,7 @@ export default function Home() {
           })}
         </div>
         <div className="lg:sticky lg:top-20 lg:self-start">
+          <ResumeScoreCard />
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Live preview
@@ -98,7 +100,7 @@ export default function Home() {
           </div>
           <div
             data-tour="preview"
-            className="max-h-[calc(100vh-8.5rem)] overflow-y-auto rounded-lg border border-slate-200 bg-slate-100 p-4 shadow-inner"
+            className="max-h-[calc(100vh-14rem)] overflow-y-auto rounded-lg border border-slate-200 bg-slate-100 p-4 shadow-inner"
           >
             <div className="shadow-md">
               <ResumePreview
