@@ -5,22 +5,9 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useResumeStore } from "@/store/resumeStore";
 import { saveDraftToCloud } from "@/lib/cloud/saveDraftToCloud";
-import type { ResumeData } from "@/types/resume";
+import { isResumeNonEmpty } from "@/lib/resumeContent";
 
 const PROMPTED_FLAG_KEY = "resume-builder:cloud-import-prompted";
-
-function isResumeNonEmpty(resume: ResumeData): boolean {
-  return (
-    resume.personalInfo.fullName.trim() !== "" ||
-    resume.personalInfo.summary.trim() !== "" ||
-    resume.experience.length > 0 ||
-    resume.education.length > 0 ||
-    resume.projects.length > 0 ||
-    resume.certificates.length > 0 ||
-    resume.achievements.length > 0 ||
-    resume.skills.some((group) => group.name.trim() !== "" || group.skills.length > 0)
-  );
-}
 
 // Shown once, the first time a signed-in session is detected, if the
 // anonymous local draft has real content worth offering to save. Never

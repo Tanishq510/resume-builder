@@ -5,6 +5,7 @@ import { SectionCard } from "@/components/ui/SectionCard";
 import { Field, TextArea, TextInput } from "@/components/ui/inputs";
 import { EditableHeading } from "@/components/EditableHeading";
 import { useSectionHeading } from "@/hooks/useSectionHeading";
+import { PhotoUploader } from "@/components/editor/PhotoUploader";
 
 export function PersonalInfoForm() {
   const personalInfo = useResumeStore((s) => s.resume.personalInfo);
@@ -68,6 +69,12 @@ export function PersonalInfoForm() {
             placeholder="jordanlee.dev"
           />
         </Field>
+      </div>
+      <div className="mt-3">
+        <span className="mb-1 block text-xs font-medium text-slate-600">
+          Photo (optional)
+        </span>
+        <PhotoUploader />
       </div>
       <div className="mt-3">
         <div className="mb-1">

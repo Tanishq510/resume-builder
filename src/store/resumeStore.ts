@@ -14,6 +14,7 @@ import { emptyResume, sampleResume } from "@/lib/sampleData";
 import { TemplateId, defaultTemplateId } from "@/lib/templates";
 import { SectionId, defaultSectionOrder } from "@/lib/sections";
 import { ParsedResume } from "@/lib/resumeParser";
+import type { ResumeTemplate } from "@/lib/resumeTemplates";
 import { HeadingKey } from "@/lib/sectionHeadings";
 import {
   conditionalStorage,
@@ -42,6 +43,9 @@ interface ResumeStore {
   templateId: TemplateId;
   setTemplateId: (templateId: TemplateId) => void;
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
+  // Photo changes don't count as "editing the sample": a user can try a
+  // photo on the sample/template content without it becoming "their" resume.
+  updatePhoto: (photo: Pick<PersonalInfo, "photo" | "showPhoto">) => void;
 
   headingOverrides: Partial<Record<HeadingKey, string>>;
   setHeadingOverride: (key: HeadingKey, text: string | null) => void;
@@ -79,6 +83,12 @@ interface ResumeStore {
   clearAll: () => void;
   importResume: (parsed: ParsedResume) => void;
 
+  // From the /templates gallery. "content" replaces the editor with the
+  // template's starter content (sample text the user edits); "style" keeps
+  // the user's own content and only switches layout, section order and
+  // photo visibility.
+  applyTemplate: (template: ResumeTemplate, mode: "content" | "style") => void;
+
   // Cloud resume mode: null means "editing the anonymous local draft"
   // (today's behavior, unchanged). Non-null means the store's resume/
   // templateId/sectionOrder/headingOverrides fields hold a signed-in user's
@@ -100,6 +110,20 @@ interface ResumeStore {
   setCloudResumeLoading: (loading: boolean) => void;
 }
 
+// Template content is shared, static data: give every entry a fresh id so
+// two resumes started from the same template never share ids.
+function cloneWithFreshIds(data: ResumeData): ResumeData {
+  return {
+    personalInfo: { ...data.personalInfo },
+    experience: data.experience.map((e) => ({ ...e, id: uuid(), bullets: [...e.bullets] })),
+    education: data.education.map((e) => ({ ...e, id: uuid() })),
+    skills: data.skills.map((g) => ({ ...g, id: uuid(), skills: [...g.skills] })),
+    projects: data.projects.map((p) => ({ ...p, id: uuid(), bullets: [...p.bullets] })),
+    certificates: data.certificates.map((c) => ({ ...c, id: uuid() })),
+    achievements: [...data.achievements],
+  };
+}
+
 function mergePersonalInfo(
   base: PersonalInfo,
   incoming: Partial<PersonalInfo>
@@ -108,7 +132,7 @@ function mergePersonalInfo(
   (Object.keys(incoming) as (keyof PersonalInfo)[]).forEach((key) => {
     const value = incoming[key];
     if (typeof value === "string" && value.trim()) {
-      result[key] = value;
+      (result as Record<keyof PersonalInfo, unknown>)[key] = value;
     }
   });
   return result;
@@ -174,6 +198,14 @@ export const useResumeStore = create<ResumeStore>()(
             personalInfo: { ...state.resume.personalInfo, ...info },
           },
           isSamplePreview: false,
+        })),
+
+      updatePhoto: (photo) =>
+        set((state) => ({
+          resume: {
+            ...state.resume,
+            personalInfo: { ...state.resume.personalInfo, ...photo },
+          },
         })),
 
       addExperience: () =>
@@ -401,6 +433,49 @@ export const useResumeStore = create<ResumeStore>()(
           isSamplePreview: false,
           sectionOrder: defaultSectionOrder,
         }),
+
+      applyTemplate: (template, mode) => {
+        const state = get();
+        const existingPhoto = state.resume.personalInfo.photo;
+
+        if (mode === "style") {
+          set({
+            templateId: template.layout,
+            resume: {
+              ...state.resume,
+              personalInfo: {
+                ...state.resume.personalInfo,
+                showPhoto: template.photo,
+              },
+            },
+          });
+          return;
+        }
+
+        // Starting from template content always lands in the anonymous
+        // local draft. If a cloud resume was open, leave cloud mode first
+        // (without the rehydrate exitCloudResume does, since we're about to
+        // overwrite the in-memory fields anyway) so the synced resume in the
+        // account is never touched.
+        if (state.activeResumeId) {
+          setPersistenceMode("local");
+        }
+        const resume = cloneWithFreshIds(template.resume);
+        // Keep a photo the user already uploaded — it's theirs, not sample
+        // content — and show it only if this template is a photo template.
+        resume.personalInfo.photo = existingPhoto || undefined;
+        resume.personalInfo.showPhoto = template.photo;
+        set({
+          resume,
+          templateId: template.layout,
+          sectionOrder: [...template.sectionOrder],
+          headingOverrides: { ...template.headingOverrides },
+          isSamplePreview: true,
+          activeResumeId: null,
+          activeResumeTitle: null,
+          syncStatus: "idle",
+        });
+      },
 
       importResume: (parsed) =>
         set((state) => ({

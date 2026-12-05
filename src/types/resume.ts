@@ -7,6 +7,13 @@ export interface PersonalInfo {
   linkedin: string;
   website: string;
   summary: string;
+  // Optional profile photo as a JPEG data URL, already cropped and resized
+  // to the standard passport ratio (see src/lib/photo.ts). Kept inside the
+  // resume data so it travels with local drafts and cloud sync alike.
+  photo?: string;
+  // Whether the current template shows the photo. Lets a user keep an
+  // uploaded photo while switching to a photo-free (more ATS-safe) layout.
+  showPhoto?: boolean;
 }
 
 export interface ExperienceEntry {

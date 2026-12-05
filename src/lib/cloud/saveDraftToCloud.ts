@@ -5,7 +5,7 @@ import { createResume } from "@/lib/cloud/resumeApi";
 // anonymous local draft, or a sample that's been edited) and switches the
 // store into cloud mode for it. Shared by every path that can turn the
 // current draft into a saved resume: the one-time CloudImportPrompt shown
-// after signing in some other way, and the explicit "Save to account"
+// after signing in some other way, and the explicit "Sync"
 // button in the editor.
 export async function saveDraftToCloud(): Promise<CloudResumeRow> {
   const state = useResumeStore.getState();

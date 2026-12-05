@@ -1,11 +1,12 @@
 "use client";
 
-import { FileText } from "lucide-react";
+import Link from "next/link";
+import { FileText, Plus } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { DownloadButton } from "@/components/DownloadButton";
 import { MoreMenu } from "@/components/MoreMenu";
-import { SaveToAccountButton } from "@/components/editor/SaveToAccountButton";
+import { SyncButton } from "@/components/editor/SyncButton";
 
 const SYNC_STATUS_LABEL: Record<string, string> = {
   idle: "Saved",
@@ -49,7 +50,18 @@ export function Toolbar() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <SaveToAccountButton />
+          <Link
+            href="/templates"
+            title="Browse resume templates"
+            aria-label="Browse resume templates"
+            className="group flex items-center gap-1.5 rounded-md border border-slate-300 py-1.5 pl-1.5 pr-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-white transition-transform group-hover:rotate-90">
+              <Plus size={15} strokeWidth={2.5} />
+            </span>
+            Templates
+          </Link>
+          <SyncButton />
           <DownloadButton />
           <MoreMenu />
           <UserMenu />

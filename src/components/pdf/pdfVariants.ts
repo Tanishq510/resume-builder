@@ -27,6 +27,9 @@ export interface PdfVariant {
   itemSubtitle: { fontSize: number; fontFamily: string };
   body: { fontSize: number; lineHeight: number; fontFamily: string };
   entryGap: number;
+  // Optional brand colour for the name, section titles and rules. Templates
+  // without one use the default slate palette.
+  accent?: string;
 }
 
 export const pdfVariants: Record<TemplateId, PdfVariant> = {
@@ -141,5 +144,63 @@ export const pdfVariants: Record<TemplateId, PdfVariant> = {
     itemSubtitle: { fontSize: 8, fontFamily: "Helvetica" },
     body: { fontSize: 8.7, lineHeight: 1.3, fontFamily: "Helvetica" },
     entryGap: 5,
+  },
+  executive: {
+    page: { paddingHorizontal: 48, paddingVertical: 40, fontFamily: "Times-Roman" },
+    header: {
+      align: "flex-start",
+      textAlign: "left",
+      borderBottom: true,
+      borderWidth: 2.5,
+      marginBottom: 12,
+      paddingBottom: 9,
+    },
+    name: { fontSize: 21, fontFamily: "Times-Bold", letterSpacing: 0 },
+    jobTitle: { fontSize: 10, fontFamily: "Times-Bold", marginTop: 2 },
+    contact: { fontSize: 9, marginTop: 6 },
+    sectionTitle: {
+      fontSize: 10.5,
+      fontFamily: "Times-Bold",
+      uppercase: true,
+      borderBottom: true,
+      marginBottom: 6,
+      letterSpacing: 0.8,
+    },
+    sectionGap: 12,
+    itemTitle: { fontSize: 11, fontFamily: "Times-Bold" },
+    itemDate: { fontSize: 9.5, fontFamily: "Times-Roman" },
+    itemSubtitle: { fontSize: 9.5, fontFamily: "Times-Italic" },
+    body: { fontSize: 10, lineHeight: 1.42, fontFamily: "Times-Roman" },
+    entryGap: 8,
+    accent: "#1e3a5f",
+  },
+  graduate: {
+    page: { paddingHorizontal: 46, paddingVertical: 38, fontFamily: "Helvetica" },
+    header: {
+      align: "flex-start",
+      textAlign: "left",
+      borderBottom: false,
+      borderWidth: 0,
+      marginBottom: 12,
+      paddingBottom: 0,
+    },
+    name: { fontSize: 20, fontFamily: "Helvetica-Bold", letterSpacing: 0 },
+    jobTitle: { fontSize: 10.5, fontFamily: "Helvetica", marginTop: 2 },
+    contact: { fontSize: 9, marginTop: 6 },
+    sectionTitle: {
+      fontSize: 9.5,
+      fontFamily: "Helvetica-Bold",
+      uppercase: true,
+      borderBottom: true,
+      marginBottom: 5,
+      letterSpacing: 1,
+    },
+    sectionGap: 12,
+    itemTitle: { fontSize: 10.5, fontFamily: "Helvetica-Bold" },
+    itemDate: { fontSize: 9, fontFamily: "Helvetica" },
+    itemSubtitle: { fontSize: 9, fontFamily: "Helvetica" },
+    body: { fontSize: 9.8, lineHeight: 1.4, fontFamily: "Helvetica" },
+    entryGap: 8,
+    accent: "#1d4ed8",
   },
 };

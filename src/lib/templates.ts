@@ -1,4 +1,10 @@
-export type TemplateId = "modern" | "classic" | "minimal" | "compact";
+export type TemplateId =
+  | "modern"
+  | "classic"
+  | "minimal"
+  | "compact"
+  | "executive"
+  | "graduate";
 
 export interface TemplateOption {
   id: TemplateId;
@@ -26,6 +32,16 @@ export const templateOptions: TemplateOption[] = [
     id: "compact",
     name: "Compact",
     description: "Sans-serif, tighter spacing to fit more on a single page.",
+  },
+  {
+    id: "executive",
+    name: "Executive",
+    description: "Serif headings, navy accent rules, left-aligned header.",
+  },
+  {
+    id: "graduate",
+    name: "Graduate",
+    description: "Clean sans-serif with blue accent headings, left-aligned.",
   },
 ];
 

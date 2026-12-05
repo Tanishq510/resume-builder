@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { Document, Image, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { ResumeData } from "@/types/resume";
 import { TemplateId, defaultTemplateId } from "@/lib/templates";
 import { SectionId, defaultSectionOrder } from "@/lib/sections";
@@ -7,6 +7,7 @@ import { PdfVariant, pdfVariants } from "@/components/pdf/pdfVariants";
 import { HeadingKey, resolveHeadings } from "@/lib/sectionHeadings";
 
 function createStyles(v: PdfVariant) {
+  const accent = v.accent;
   return StyleSheet.create({
     page: {
       paddingTop: v.page.paddingVertical,
@@ -20,14 +21,30 @@ function createStyles(v: PdfVariant) {
       marginBottom: v.header.marginBottom,
       paddingBottom: v.header.paddingBottom,
       borderBottomWidth: v.header.borderBottom ? v.header.borderWidth : 0,
-      borderBottomColor: "#334155",
+      borderBottomColor: accent ?? "#334155",
       alignItems: v.header.align,
+    },
+    headerWithPhoto: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    headerText: {
+      flex: 1,
+      alignItems: v.header.align,
+    },
+    // 35 × 45 mm passport ratio (7:9), matching src/lib/photo.ts.
+    photo: {
+      width: 63,
+      height: 81,
+      marginRight: 14,
+      objectFit: "cover",
     },
     name: {
       fontSize: v.name.fontSize,
       fontFamily: v.name.fontFamily,
       letterSpacing: v.name.letterSpacing,
       textAlign: v.header.textAlign,
+      color: accent ?? "#1e293b",
     },
     jobTitle: {
       fontSize: v.jobTitle.fontSize,
@@ -53,8 +70,8 @@ function createStyles(v: PdfVariant) {
       marginBottom: v.sectionTitle.marginBottom,
       paddingBottom: v.sectionTitle.borderBottom ? 2 : 0,
       borderBottomWidth: v.sectionTitle.borderBottom ? 1 : 0,
-      borderBottomColor: "#94a3b8",
-      color: "#1e293b",
+      borderBottomColor: accent ?? "#94a3b8",
+      color: accent ?? "#1e293b",
     },
     itemRow: {
       flexDirection: "row",
@@ -132,9 +149,10 @@ export function ResumeDocument({
     certificates,
     achievements,
   } = resume;
-  const variant = pdfVariants[templateId];
+  const variant = pdfVariants[templateId] ?? pdfVariants[defaultTemplateId];
   const styles = createStyles(variant);
   const headings = resolveHeadings(headingOverrides);
+  const showPhoto = !!personalInfo.photo && personalInfo.showPhoto !== false;
   const contactParts = [
     personalInfo.email,
     personalInfo.phone,
@@ -281,14 +299,22 @@ export function ResumeDocument({
       author={personalInfo.fullName || undefined}
     >
       <Page size="A4" style={styles.page}>
-        <View style={styles.header}>
-          <Text style={styles.name}>{personalInfo.fullName || "Your Name"}</Text>
-          {!!personalInfo.jobTitle && (
-            <Text style={styles.jobTitle}>{personalInfo.jobTitle}</Text>
+        <View
+          style={showPhoto ? [styles.header, styles.headerWithPhoto] : styles.header}
+        >
+          {showPhoto && (
+            // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt
+            <Image src={personalInfo.photo} style={styles.photo} />
           )}
-          {contactParts.length > 0 && (
-            <Text style={styles.contact}>{contactParts.join("   |   ")}</Text>
-          )}
+          <View style={showPhoto ? styles.headerText : undefined}>
+            <Text style={styles.name}>{personalInfo.fullName || "Your Name"}</Text>
+            {!!personalInfo.jobTitle && (
+              <Text style={styles.jobTitle}>{personalInfo.jobTitle}</Text>
+            )}
+            {contactParts.length > 0 && (
+              <Text style={styles.contact}>{contactParts.join("   |   ")}</Text>
+            )}
+          </View>
         </View>
 
         {!!personalInfo.summary && (

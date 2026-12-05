@@ -16,7 +16,7 @@ export function TemplateSelector() {
       description="All formats are single-column and use standard fonts and headings, so they stay ATS-parseable."
       tourId="template-selector"
     >
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {templateOptions.map((option) => {
           const isSelected = option.id === templateId;
           return (

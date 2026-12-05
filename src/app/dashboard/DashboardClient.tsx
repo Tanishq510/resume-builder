@@ -33,6 +33,8 @@ const TEMPLATE_BADGE: Record<TemplateId, { bg: string; icon: string }> = {
   classic: { bg: "bg-amber-100", icon: "text-amber-600" },
   minimal: { bg: "bg-slate-200", icon: "text-slate-600" },
   compact: { bg: "bg-emerald-100", icon: "text-emerald-600" },
+  executive: { bg: "bg-sky-100", icon: "text-sky-700" },
+  graduate: { bg: "bg-blue-100", icon: "text-blue-600" },
 };
 
 const TEMPLATE_NAME: Record<TemplateId, string> = Object.fromEntries(
@@ -131,10 +133,10 @@ export function DashboardClient({
   const { confirm, prompt } = useDialogs();
 
   // If we landed here because a sign-in redirect (Drive "connect", or the
-  // editor's "Save to account" button) defaulted to /dashboard, bounce
+  // editor's "Sync" button) defaulted to /dashboard, bounce
   // straight back to wherever the user actually was. Whichever flow started
   // it finishes the rest itself once back there (DownloadButton via
-  // "driveConnect:pending", SaveToAccountButton via "pendingCloudSave").
+  // "driveConnect:pending", SyncButton via "pendingCloudSave").
   useEffect(() => {
     const returnTo = sessionStorage.getItem("postAuthReturnTo");
     if (!returnTo) return;

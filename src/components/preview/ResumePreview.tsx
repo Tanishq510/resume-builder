@@ -18,12 +18,20 @@ export function ResumePreview({
   sectionOrder = defaultSectionOrder,
   headingOverrides = {},
   readOnly = false,
+  elementId = "resume-preview",
+  placeholderPhoto = false,
 }: {
   resume: ResumeData;
   templateId?: TemplateId;
   sectionOrder?: SectionId[];
   headingOverrides?: Partial<Record<HeadingKey, string>>;
   readOnly?: boolean;
+  // The editor's preview carries id="resume-preview" for print styles;
+  // galleries that render many previews pass null to avoid duplicate ids.
+  elementId?: string | null;
+  // Template thumbnails show a silhouette where the photo would go when
+  // the user hasn't uploaded one yet.
+  placeholderPhoto?: boolean;
 }) {
   const headings = resolveHeadings(headingOverrides);
   const {
@@ -35,7 +43,10 @@ export function ResumePreview({
     certificates,
     achievements,
   } = resume;
-  const v = previewVariants[templateId];
+  const v = previewVariants[templateId] ?? previewVariants[defaultTemplateId];
+  const photoVisible = personalInfo.showPhoto !== false;
+  const photoSrc = photoVisible ? personalInfo.photo : undefined;
+  const showPhotoSlot = !!photoSrc || (photoVisible && placeholderPhoto);
   const contactParts = [
     personalInfo.email,
     personalInfo.phone,
@@ -209,7 +220,7 @@ export function ResumePreview({
       ),
     achievements: () =>
       achievements.filter(Boolean).length > 0 && (
-        <section>
+        <section className={v.sectionGapClass}>
           <EditableHeading
             section="achievements"
             value={headings.achievements}
@@ -231,18 +242,42 @@ export function ResumePreview({
 
   return (
     <div
-      id="resume-preview"
+      id={elementId ?? undefined}
       className={`mx-auto w-full max-w-[8.5in] bg-white text-slate-900 ${v.containerClass}`}
       style={{ fontFamily: v.fontFamily }}
     >
-      <header className={v.headerWrapClass}>
-        <p className={v.nameClass}>{personalInfo.fullName || "Your Name"}</p>
-        {personalInfo.jobTitle && (
-          <p className={v.jobTitleClass}>{personalInfo.jobTitle}</p>
-        )}
-        {contactParts.length > 0 && (
-          <p className={v.contactClass}>{contactParts.join("  |  ")}</p>
-        )}
+      <header
+        className={`${v.headerWrapClass} ${showPhotoSlot ? "flex items-center gap-5" : ""}`}
+      >
+        {showPhotoSlot &&
+          (photoSrc ? (
+            // A data URL the user uploaded — next/image adds nothing here.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photoSrc}
+              alt={personalInfo.fullName || "Profile photo"}
+              className="h-[108px] w-[84px] shrink-0 object-cover"
+            />
+          ) : (
+            <div
+              aria-hidden
+              className="flex h-[108px] w-[84px] shrink-0 items-end justify-center overflow-hidden bg-slate-200"
+            >
+              <svg viewBox="0 0 84 108" className="h-full w-full text-slate-400">
+                <circle cx="42" cy="40" r="20" fill="currentColor" />
+                <ellipse cx="42" cy="104" rx="36" ry="32" fill="currentColor" />
+              </svg>
+            </div>
+          ))}
+        <div className={showPhotoSlot ? "min-w-0 flex-1" : undefined}>
+          <p className={v.nameClass}>{personalInfo.fullName || "Your Name"}</p>
+          {personalInfo.jobTitle && (
+            <p className={v.jobTitleClass}>{personalInfo.jobTitle}</p>
+          )}
+          {contactParts.length > 0 && (
+            <p className={v.contactClass}>{contactParts.join("  |  ")}</p>
+          )}
+        </div>
       </header>
 
       {personalInfo.summary && (
