@@ -428,3 +428,79 @@ Reference: `02-jumpcut/`. A different "clip" for the hook, a hard cut, then real
 - Punch-in: 808 boom. Then a riser, and an impact on the flash.
 - Product: small whoosh on every cut, key clacks on every typed frame, click + ding on actions.
 - Mix: music 0.55, SFX 0.5, normalised to −14 LUFS on export.
+
+---
+
+## 16. Format C: "How to" tutorial series (30–40s each, voiceover)
+
+Reference: `howto/01-get-started/` … `howto/05-any-computer/`. Each episode is a real screen recording of the app, cropped into a panel under a step header. A voiceover explains it.
+
+**The series** (5 parts, every feature covered once)
+
+| Part | Folder | Covers |
+|---|---|---|
+| 1 | `01-get-started` | no sign-up, quick tour, import an old PDF, sample data / clear all |
+| 2 | `02-fill-in` | personal details, experience, education, skills groups, projects, certificates, achievements |
+| 3 | `03-look-right` | 4 templates, live preview, rename headings, collapse + drag to reorder (arrows on phone) |
+| 4 | `04-download` | PDF, Markdown, Save to Google Drive, autosave in the browser |
+| 5 | `05-any-computer` | Sign in with Google, Save to account + sync status, dashboard (new / preview / rename / delete), other computer |
+
+**Structure** (built automatically by `_system/tutorial.js`)
+- **Intro card:** badge logo, `How to · Part n/5`, display title, step dots.
+- **Steps:** 2–5 steps, each with 1–4 shots (hard cuts). The header shows series · dots · `Step N` · title with one `.hl` word.
+- **Outro:** "Up next" + next part (or "That's everything" on the last part), the CTA pill, then "link in bio · follow for part n+1".
+- **Length:** must stay under 60s. `tutorial_build.py` warns above 59.5s. Aim for 30–40s.
+
+**Episode file** (`episode.js`, the only file you write besides `capture.js`)
+```js
+window.EPISODE = { part, of, title, intro_vo, outro_vo, next,
+  steps: [ { title, vo, shots: [ { img | flip, crop | focus (+minW, aspect, pad), click?, row?, ding?, w? } ] } ] };
+```
+- `img`: a single screenshot.
+- `flip`: a typing flipbook (`prefix_00.png…`).
+- `crop`: `[x,y,w,h]` in CSS px of the 1440×900 screenshot.
+- `focus`: box key(s); the camera auto-zooms onto them (`minW` default 480).
+- `click`: the cursor glides in and clicks at 0.55s.
+- `row`: accent outline lights up on that click.
+- `ding`: success chime.
+- **Readability rule:** text in the panel must be legible on a phone. If a crop is wider than about 700 CSS px, zoom in.
+
+**Recording** (`capture.js`, uses `_system/capture-lib.js`)
+
+Start the mock server:
+```bash
+node marketing/reels/_system/mock/mock-supabase.js
+```
+
+Start the app against the mock:
+```bash
+NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=dummy npx next dev -p 3000
+```
+
+- `start(dir, { signedIn, driveDemo })`:
+  - `signedIn` fakes a session for the DEMO user "Priya Sharma". It's a mock, so no real account or data is involved.
+  - `driveDemo` fakes the Drive API responses.
+- Helpers:
+  - `C.shot(name)`: take a screenshot.
+  - `C.box(key, locator)`: record an element's position for cursors and crops.
+  - `C.typeFrames(locator, text, prefix)`: per-keystroke flipbook.
+  - `C.scrollTo(locator)`
+- Restart the mock before recording. It keeps saved resumes in memory, so a second run shows duplicates.
+- Only demo data on screen: no real names, emails or Drive accounts.
+
+**Build and render**
+```bash
+python3 _system/tutorial_build.py howto/0N-x --models <kokoro_models>
+```
+```bash
+node _system/render.js $PWD/howto/0N-x $PWD/howto/0N-x/createfreeresume-howto-N-x.mp4
+```
+- `tutorial_build.py` generates the voiceover, `timings.js` and `audio/mix.wav`. Add `--skip-vo` to reuse the existing voiceover.
+- `render.js` renders 30fps 1080×1920 and normalises the audio to −14 LUFS.
+
+**Voiceover style**
+- One sentence or two per step: say the action, then the benefit.
+  - ✅ "Hit Download, then Download PDF. You get a clean, ATS-friendly PDF, with no watermark."
+  - ❌ "In this section we will now look at the various export options available."
+- Spell out tricky words for TTS: "A T S", "P D F", "create free resume dot com".
+- End every part except the last with "Next up, part N: … Follow, so you don't miss it."

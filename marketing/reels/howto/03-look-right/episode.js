@@ -1,0 +1,30 @@
+window.EPISODE = {
+  "part": 3, "of": 5,
+  "title": "Make it<br/><span class=\"accent\">look right</span>",
+  "intro_vo": "How to use create free resume dot com. Part three: making it look right.",
+  "steps": [
+    { "title": "Pick a<br/><span class=\"hl\">template</span>",
+      "vo": "Pick from four templates. Every one is single column and A T S friendly, so it always gets read.",
+      "shots": [ { "img": "tpl_modern.png", "crop": [40, 90, 680, 260], "click": "tClassic", "row": "tClassic" },
+                 { "img": "tpl_classic.png", "crop": [760, 60, 600, 560] },
+                 { "img": "tpl_minimal.png", "crop": [760, 60, 600, 560] },
+                 { "img": "tpl_compact.png", "crop": [760, 60, 600, 560] } ] },
+    { "title": "Watch the<br/><span class=\"hl\">live preview</span>",
+      "vo": "Everything you type shows up in the live preview instantly.",
+      "shots": [ { "flip": "live", "focus": "live", "minW": 520, "w": 1.4 },
+                 { "img": "live_23.png", "crop": [770, 120, 590, 300], "ding": true } ] },
+    { "title": "Rename any<br/><span class=\"hl\">heading</span>",
+      "vo": "Want a different heading? Click it and rename it, like Experience to Work History.",
+      "shots": [ { "img": "head_before.png", "focus": "hExp", "minW": 520, "click": "hExp", "row": "hExp" },
+                 { "flip": "rename", "focus": "rename", "minW": 560 },
+                 { "img": "head_after.png", "crop": [770, 300, 590, 340], "ding": true } ] },
+    { "title": "Collapse &<br/><span class=\"hl\">reorder</span>",
+      "vo": "Collapse sections to stay tidy, then drag the handle to reorder them. On your phone, just use the arrows.",
+      "shots": [ { "img": "collapse_before.png", "focus": ["collapse", "hWork"], "minW": 520, "aspect": 0.75, "click": "collapse", "row": "hWork" },
+                 { "img": "collapsed.png", "focus": ["hWork", "hSkills"], "minW": 560, "aspect": 0.75, "click": "drag" },
+                 { "img": "drag_mid.png", "focus": ["hWork", "hSkills"], "minW": 560, "aspect": 0.75 },
+                 { "img": "reorder_after.png", "focus": ["hWork", "hSkills2"], "minW": 560, "aspect": 0.75, "row": "hSkills2", "ding": true } ] }
+  ],
+  "outro_vo": "Next up, part four: downloading and backing up your resume. Follow, so you don't miss it.",
+  "next": "Part 4:<br/>Download &amp; back up"
+};

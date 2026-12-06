@@ -104,3 +104,19 @@ body { font-family: var(--font-family-display); color: var(--color-text-primary)
 @keyframes flashK { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes punch { from { transform: scale(1); } to { transform: scale(1.9); } }
 @keyframes jolt  { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-14px,10px); } 50% { transform: translate(12px,-8px); } 75% { transform: translate(-6px,4px); } }
+
+/* =====================================================================
+   FORMAT C: TUTORIAL ("How to use" series), built by tutorial.js
+   ===================================================================== */
+.tut-head { position: absolute; left: var(--canvas-padding-x); right: var(--canvas-padding-x); top: 250px; text-align: center; z-index: 5; }
+.tut-series { font-family: var(--font-family-mono); font-size: 28px; font-weight: 600; letter-spacing: 4px; color: var(--color-text-muted); text-transform: uppercase; }
+.tut-dots { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+.tut-dots i { width: 46px; height: 8px; border-radius: 4px; background: var(--color-pill-border); }
+.tut-dots i.on { background: var(--color-accent); }
+.tut-dots i.done { background: var(--color-success-solid); }
+.tut-kicker { margin-top: 34px; font-family: var(--font-family-mono); font-size: var(--type-kicker-size); font-weight: var(--type-kicker-weight); letter-spacing: var(--type-kicker-tracking); color: var(--color-accent); text-transform: uppercase; }
+.tut-title { margin-top: 12px; font-size: var(--type-step-size); font-weight: var(--type-step-weight); line-height: var(--type-step-line-height); letter-spacing: var(--type-step-tracking); color: var(--color-text-primary); }
+.tut-title .hl { color: var(--color-accent); }
+.badge-logo { position: relative; width: 240px; height: 240px; color: var(--color-text-primary); }
+.badge-logo .chk { position: absolute; right: -20px; bottom: -6px; width: 104px; height: 104px; border-radius: 50%; background: var(--color-success-solid);
+                   border: 12px solid var(--color-bg-surface); display: flex; align-items: center; justify-content: center; }

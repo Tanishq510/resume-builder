@@ -92,6 +92,10 @@
   --type-caption-weight: 900;
   --type-caption-line-height: 1.08;
   --type-caption-tracking: 0px;
+  --type-step-size: 76px;
+  --type-step-weight: 800;
+  --type-step-line-height: 1.06;
+  --type-step-tracking: -2px;
 
   /* space */
   --space-2xs: 12px;
