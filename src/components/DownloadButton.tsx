@@ -29,7 +29,7 @@ const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
 const DRIVE_ERROR_MESSAGE: Record<string, string> = {
   server_misconfigured:
-    "The server isn't set up for Drive uploads yet (missing Google API credentials).",
+    "The server isn't set up for Drive uploads yet. Please try again later.",
   invalid_request: "Something went wrong preparing the upload. Try again.",
   upload_failed: "Google Drive rejected the upload.",
   token_exchange_failed: "Couldn't authenticate with Google.",
@@ -61,7 +61,9 @@ function downloadBlob(blob: Blob, fileName: string) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Mobile Safari reads the blob after click() returns; revoking straight
+  // away can leave it with nothing to save. Give it a moment first.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export function DownloadButton() {
@@ -235,7 +237,11 @@ export function DownloadButton() {
     // status check round-trips to the server.
     setDriveState({ kind: "uploading" });
     const res = await fetch("/api/drive/status");
-    const { connected } = await res.json();
+    const { connected, misconfigured } = await res.json();
+    if (misconfigured) {
+      setDriveState({ kind: "error", message: DRIVE_ERROR_MESSAGE.server_misconfigured });
+      return;
+    }
     if (!connected) {
       startDriveConnect(trimmedFilename);
       return;

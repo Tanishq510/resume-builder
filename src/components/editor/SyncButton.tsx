@@ -27,12 +27,18 @@ export function SyncButton() {
   const [redirecting, setRedirecting] = useState(false);
   const retryHandled = useRef(false);
 
-  async function runSave() {
+  async function runSave(retriesLeft = 0) {
     setSaving(true);
     try {
       const row = await saveDraftToCloud();
       router.push(`/?resumeId=${row.id}`);
     } catch {
+      if (retriesLeft > 0) {
+        // Right after the sign-in redirect the session can take a moment to
+        // settle; one quiet retry keeps that from silently dropping the save.
+        setTimeout(() => void runSave(retriesLeft - 1), 1500);
+        return;
+      }
       setSaving(false);
     }
   }
@@ -72,7 +78,7 @@ export function SyncButton() {
     // Deferred: reacting to an external redirect-return event, not
     // synchronizing render output.
     queueMicrotask(() => {
-      void runSave();
+      void runSave(1);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, user]);
