@@ -10,6 +10,7 @@ import {
   type TailorResult,
 } from "@/lib/ai/tailorShared";
 import {
+  DEFAULT_TAILOR_MODEL,
   TAILOR_INSTRUCTIONS,
   TAILOR_SCHEMA,
   buildAiInput,
@@ -23,7 +24,7 @@ import type { ResumeData } from "@/types/resume";
 // "Tailor my resume to this job" (paid plans only).
 //   1. signed-in user + paid plan + fair-use cap + rate limit: ai_begin()
 //      reserves one use atomically (or returns a cached identical result)
-//   2. OpenAI returns strict JSON (no contact details are sent)
+//   2. OpenAI (GPT-6.1 Terra by default) returns strict JSON (no contact details are sent)
 //   3. every suggestion is checked against the original resume; anything
 //      that changes facts is dropped
 //   4. ai_finish() records tokens + cost; failures are refunded
@@ -87,7 +88,7 @@ export async function POST(request: Request) {
     return reply(500, { ok: false, error: "server_misconfigured" });
   }
 
-  const model = process.env.OPENAI_TAILOR_MODEL?.trim() || "gpt-5.4-mini";
+  const model = process.env.OPENAI_TAILOR_MODEL?.trim() || DEFAULT_TAILOR_MODEL;
   const { input, ids } = buildAiInput(resume);
   const inputHash = tailorInputHash(model, input, jd);
 
@@ -128,7 +129,7 @@ export async function POST(request: Request) {
   const usageId = b.usage_id as string;
 
   // --- 2–4. call the model, validate, record ------------------------------
-  let usage: Parameters<typeof tailorCostUsd>[0] = {};
+  let usage: Parameters<typeof tailorCostUsd>[1] = {};
   try {
     const openai = new OpenAI({ apiKey, timeout: 90_000, maxRetries: 1 });
     const response = await openai.responses.create({
@@ -158,7 +159,7 @@ export async function POST(request: Request) {
       throw new Error(`no usable suggestions (dropped ${result.droppedCount})`);
     }
 
-    const cost = tailorCostUsd(usage);
+    const cost = tailorCostUsd(model, usage);
     const { error: finishError } = await admin.rpc("ai_finish", {
       p_usage_id: usageId,
       p_ok: true,
@@ -175,7 +176,7 @@ export async function POST(request: Request) {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[ai/tailor] failed, refunding", usageId, message);
-    const cost = tailorCostUsd(usage);
+    const cost = tailorCostUsd(model, usage);
     await admin.rpc("ai_finish", {
       p_usage_id: usageId,
       p_ok: false,

@@ -337,24 +337,40 @@ export function validateTailorOutput(
 }
 
 // ---------------------------------------------------------------------------
-// Cost (USD per 1M tokens). Defaults are GPT-5.4 mini list prices; override
-// with env vars if you switch models.
-export function tailorCostUsd(usage: {
-  input_tokens?: number;
-  output_tokens?: number;
-  input_tokens_details?: { cached_tokens?: number | null } | null;
-}): { cost: number; input: number; cached: number; output: number } {
+// Model + cost. Prices are OpenAI's standard-tier list prices in USD per 1M
+// tokens: [input, cached input, output]. Cached-input prices for the GPT-6
+// models are estimates (OpenAI's model pages don't list them); they barely
+// move the total because each tailoring prompt is different.
+export const DEFAULT_TAILOR_MODEL = "gpt-6.1-terra";
+const MODEL_PRICES: Record<string, [number, number, number]> = {
+  "gpt-6.1-terra": [1.0, 0.05, 5.0],
+  "gpt-6-luna": [0.1, 0.01, 0.5],
+  "gpt-5.4-mini": [0.75, 0.075, 4.5],
+};
+
+export function tailorCostUsd(
+  model: string,
+  usage: {
+    input_tokens?: number;
+    output_tokens?: number;
+    input_tokens_details?: { cached_tokens?: number | null } | null;
+  }
+): { cost: number; input: number; cached: number; output: number } {
   const input = usage.input_tokens ?? 0;
   const cached = usage.input_tokens_details?.cached_tokens ?? 0;
   const output = usage.output_tokens ?? 0;
+  const known = MODEL_PRICES[model];
+  if (!known) console.warn(`[ai] no price for model ${model}; set OPENAI_PRICE_* env vars`);
+  const [inP, cachedP, outP] = known ?? MODEL_PRICES[DEFAULT_TAILOR_MODEL];
+  // Env vars override the table (e.g. after a price change).
   const price = (name: string, fallback: number) => {
     const v = Number(process.env[name]);
     return Number.isFinite(v) && v > 0 ? v : fallback;
   };
   const cost =
-    ((input - cached) * price("OPENAI_PRICE_INPUT_PER_MTOK", 0.75) +
-      cached * price("OPENAI_PRICE_CACHED_INPUT_PER_MTOK", 0.075) +
-      output * price("OPENAI_PRICE_OUTPUT_PER_MTOK", 4.5)) /
+    ((input - cached) * price("OPENAI_PRICE_INPUT_PER_MTOK", inP) +
+      cached * price("OPENAI_PRICE_CACHED_INPUT_PER_MTOK", cachedP) +
+      output * price("OPENAI_PRICE_OUTPUT_PER_MTOK", outP)) /
     1_000_000;
   return { cost: Math.round(cost * 1e6) / 1e6, input, cached, output };
 }
