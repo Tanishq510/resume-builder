@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, FileText, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/lib/analytics";
+import { FullPageLoader } from "@/components/ui/FullPageLoader";
 import { FAIR_USE, PLANS, type PaidPlanId, type PlanId } from "@/lib/billing/plans";
 import type { CurrentPlan } from "@/lib/billing/currentPlan";
 
@@ -130,6 +131,15 @@ export function PricingClient({
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
+      {/* Leaving for Google or the payment page can take a few seconds on a
+          phone; cover the plans so a second tap can't happen and it's clear
+          something is on its way. Cleared on errors and on Back (pageshow). */}
+      {pending && (
+        <FullPageLoader
+          message={signedIn ? "Opening secure checkout…" : "Redirecting to Google…"}
+          zIndex="z-[70]"
+        />
+      )}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2 text-slate-900 hover:text-slate-700">

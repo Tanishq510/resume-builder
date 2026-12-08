@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/components/nav/useNavigate";
 import Link from "next/link";
 import { Check, Loader2, ShieldCheck, X } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
@@ -49,7 +49,7 @@ function WithPlaceholders({ text }: { text: string }) {
 }
 
 export function TailorDialog({ onClose }: { onClose: () => void }) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>("input");
   const [jd, setJd] = useState("");
   const [error, setError] = useState<{ code: string; limit?: number; days?: number } | null>(null);
@@ -131,7 +131,7 @@ export function TailorDialog({ onClose }: { onClose: () => void }) {
       });
       trackEvent("tailor_save", { applied });
       state.loadCloudResume(row);
-      router.replace(`/?resumeId=${row.id}`);
+      navigate(`/?resumeId=${row.id}`, { replace: true, label: "Opening your tailored resume…" });
       onClose();
     } catch {
       setError({ code: "save_failed" });
