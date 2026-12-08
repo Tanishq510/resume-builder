@@ -32,6 +32,13 @@ function createStyles(v: PdfVariant) {
       flex: 1,
       alignItems: v.header.align,
     },
+    // Without a photo the name/title/contact block must span the full width,
+    // or a centred header shrinks to its widest line and everything in it
+    // ends up left-aligned (Modern, Classic and Compact all broke this way).
+    headerTextFull: {
+      alignSelf: "stretch",
+      alignItems: v.header.align,
+    },
     // 35 × 45 mm passport ratio (7:9), matching src/lib/photo.ts.
     photo: {
       width: 63,
@@ -306,7 +313,7 @@ export function ResumeDocument({
             // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt
             <Image src={personalInfo.photo} style={styles.photo} />
           )}
-          <View style={showPhoto ? styles.headerText : undefined}>
+          <View style={showPhoto ? styles.headerText : styles.headerTextFull}>
             <Text style={styles.name}>{personalInfo.fullName || "Your Name"}</Text>
             {!!personalInfo.jobTitle && (
               <Text style={styles.jobTitle}>{personalInfo.jobTitle}</Text>

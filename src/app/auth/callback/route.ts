@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { claimWelcomeEmail, sendWelcomeEmail } from "@/lib/email/welcome";
+import { encryptDriveToken } from "@/lib/driveTokenCrypto";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -17,10 +18,17 @@ export async function GET(request: Request) {
       // only overwrite the stored token when we actually receive a new one.
       const driveRefreshToken = data.session?.provider_refresh_token;
       if (driveRefreshToken && data.session?.user) {
-        await supabase
-          .from("profiles")
-          .update({ drive_refresh_token: driveRefreshToken })
-          .eq("id", data.session.user.id);
+        // Stored encrypted (see driveTokenCrypto.ts). If the key isn't
+        // configured, don't fall back to plain text: skip storing it, and
+        // Drive uploads report the server as misconfigured instead.
+        try {
+          await supabase
+            .from("profiles")
+            .update({ drive_refresh_token: encryptDriveToken(driveRefreshToken) })
+            .eq("id", data.session.user.id);
+        } catch (err) {
+          console.error("Drive token not stored:", err);
+        }
       }
       // One-time welcome email for brand-new accounts. The claim is a quick
       // conditional update done now (while the session is fresh); the actual

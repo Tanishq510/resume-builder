@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ChevronDown, FileText, LogOut } from "lucide-react";
+import Link, { useLinkStatus } from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown, FileText, Loader2, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
 import { useResumeStore } from "@/store/resumeStore";
@@ -16,10 +17,48 @@ function initials(name: string): string {
   return (parts[0][0]! + parts[parts.length - 1][0]!).toUpperCase();
 }
 
+// Must render inside the <Link>: useLinkStatus reports that link's pending
+// navigation. Covers the gap between the tap and dashboard/loading.tsx
+// appearing (e.g. when the tap lands before the route's prefetch finished).
+// Same-size icon swap so the row doesn't shift.
+function MyResumesLabel() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <>
+      <Loader2 size={14} className="animate-spin" aria-hidden /> Opening…
+    </>
+  ) : (
+    <>
+      <FileText size={14} aria-hidden /> My Resumes
+    </>
+  );
+}
+
 export function UserMenu() {
   const { user, loading } = useAuth();
   const exitCloudResume = useResumeStore((s) => s.exitCloudResume);
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // The menu remembers the page it was opened on, so it counts as closed as
+  // soon as a navigation started from it lands, with no effect needed. It's
+  // deliberately NOT closed on tapping "My Resumes": closing would unmount
+  // the link and hide its pending state, leaving the page looking frozen.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn !== null && openOn === pathname;
+  const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
+  // On phones the editor toolbar wraps and puts the avatar near the LEFT
+  // edge, where a right-aligned 12rem menu ran off-screen (items cut off).
+  // Decide the side when opening, from where the button actually is.
+  const [alignLeft, setAlignLeft] = useState(false);
+  const router = useRouter();
+
+  // Warm the dashboard's loading shell as soon as we know who's signed in,
+  // instead of when the menu opens. Every prefetch waits on the middleware's
+  // Supabase session check, so starting it on open left phones (tap ~0.3s
+  // after opening) waiting seconds for the skeleton on slow networks.
+  const signedIn = Boolean(user);
+  useEffect(() => {
+    if (signedIn && pathname !== "/dashboard") router.prefetch("/dashboard");
+  }, [signedIn, pathname, router]);
   const [signingOut, setSigningOut] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -48,10 +87,10 @@ export function UserMenu() {
   useEffect(() => {
     if (!open) return;
     const onClick = (e: MouseEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
+      if (!containerRef.current?.contains(e.target as Node)) setOpenOn(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") setOpenOn(null);
     };
     window.addEventListener("mousedown", onClick);
     window.addEventListener("keydown", onKey);
@@ -96,7 +135,13 @@ export function UserMenu() {
     <div className="relative" ref={containerRef}>
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={(e) => {
+          if (!open) {
+            const MENU_WIDTH = 192; // w-48
+            setAlignLeft(e.currentTarget.getBoundingClientRect().right < MENU_WIDTH + 8);
+          }
+          setOpen(!open);
+        }}
         aria-haspopup="menu"
         aria-expanded={open}
         className="flex items-center gap-1.5 rounded-full py-0.5 pl-0.5 pr-2 hover:bg-slate-100"
@@ -123,7 +168,7 @@ export function UserMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+          className={`absolute ${alignLeft ? "left-0" : "right-0"} top-full z-20 mt-2 w-48 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg`}
         >
           <div className="truncate border-b border-slate-100 px-3 py-2 text-xs text-slate-500">
             {user.email}
@@ -131,10 +176,13 @@ export function UserMenu() {
           <Link
             href="/dashboard"
             role="menuitem"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              // Already on the dashboard: nothing will load, just close.
+              if (pathname === "/dashboard") setOpen(false);
+            }}
             className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
           >
-            <FileText size={14} /> My Resumes
+            <MyResumesLabel />
           </Link>
           <button
             type="button"

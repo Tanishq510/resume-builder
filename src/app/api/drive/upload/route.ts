@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import {
+  DriveTokenKeyMissingError,
+  encryptDriveToken,
+  isDriveTokenKeyConfigured,
+  readDriveToken,
+} from "@/lib/driveTokenCrypto";
 
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const DRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files";
@@ -49,15 +55,47 @@ export async function POST(request: Request) {
     return errorJson("unauthenticated", 401);
   }
 
+  if (!isDriveTokenKeyConfigured()) {
+    return errorJson(
+      "server_misconfigured",
+      500,
+      "DRIVE_TOKEN_ENCRYPTION_KEY is not set (or not 32 bytes) on the server."
+    );
+  }
+
   const { data: profile } = await supabase
     .from("profiles")
     .select("drive_refresh_token")
     .eq("id", user.id)
     .maybeSingle();
 
-  const refreshToken = profile?.drive_refresh_token;
-  if (!refreshToken) {
+  const storedToken = profile?.drive_refresh_token;
+  if (!storedToken) {
     return errorJson("not_connected", 400);
+  }
+
+  let refreshToken: string;
+  try {
+    const read = readDriveToken(storedToken);
+    refreshToken = read.token;
+    if (read.needsUpgrade) {
+      // Saved before encryption existed: re-save it encrypted now.
+      await supabase
+        .from("profiles")
+        .update({ drive_refresh_token: encryptDriveToken(refreshToken) })
+        .eq("id", user.id);
+    }
+  } catch (err) {
+    if (err instanceof DriveTokenKeyMissingError) {
+      return errorJson("server_misconfigured", 500, err.message);
+    }
+    // Encrypted with a different key, or damaged: it can't be used, so
+    // clear it and let the user reconnect Drive.
+    await supabase
+      .from("profiles")
+      .update({ drive_refresh_token: null })
+      .eq("id", user.id);
+    return errorJson("reconnect_required", 401, "Stored Drive token could not be read.");
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
