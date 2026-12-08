@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, FileText, Loader2, LogOut } from "lucide-react";
+import { ChevronDown, CreditCard, FileText, Loader2, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
 import { useResumeStore } from "@/store/resumeStore";
 import { createClient } from "@/lib/supabase/client";
+import { isPricingEnabled } from "@/lib/billing/plans";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -184,6 +185,16 @@ export function UserMenu() {
           >
             <MyResumesLabel />
           </Link>
+          {isPricingEnabled() && (
+            <Link
+              href="/pricing"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <CreditCard size={14} aria-hidden /> Plans &amp; billing
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"
