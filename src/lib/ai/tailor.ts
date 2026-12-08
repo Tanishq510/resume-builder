@@ -47,6 +47,8 @@ function redact(text: string): string {
     .replace(PHONE_CANDIDATE_RE, (m) => ((m.match(/\d/g)?.length ?? 0) >= 10 ? REDACTED : m));
 }
 
+export type { AiInput };
+
 export function buildAiInput(resume: ResumeData): { input: AiInput; ids: IdMap } {
   const ids: IdMap = { experience: new Map(), projects: new Map(), skills: new Map() };
   const input: AiInput = {
@@ -182,7 +184,7 @@ function inventsNumbers(after: string, source: string): boolean {
  * number / name already in the resume?" checks. Excludes ids and the photo:
  * their random digits would make invented numbers look legitimate.
  */
-function resumeText(resume: ResumeData): string {
+export function resumeText(resume: ResumeData): string {
   const p = resume.personalInfo;
   return [
     p.fullName, p.jobTitle, p.summary, p.location, p.website, p.linkedin,

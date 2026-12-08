@@ -49,11 +49,11 @@ export const PLANS: Record<PlanId, PlanInfo> = {
   },
 };
 
-// Fair-use caps agreed for the paid AI features. Not enforced yet: none of
-// those features exist. Kept here so the numbers live in one place when they
-// ship.
+// Fair-use caps for the paid AI features, enforced per plan by ai_begin()
+// (see TAILOR_LIMITS and ROAST_LIMITS). Roasts are paid-only for now: the
+// free plan gets none until that's decided otherwise.
 export const FAIR_USE = {
-  free: { roasts: 1, tailoredResumes: 0 },
+  free: { roasts: 0, tailoredResumes: 0 },
   weekly: { roastsPerWeek: 10, tailoredResumesPerWeek: 50 },
   monthly: { roastsPerMonth: 30, tailoredResumesPerMonth: 200 },
   quarterly: { roastsPerMonth: 30, tailoredResumesPerMonth: 200 },

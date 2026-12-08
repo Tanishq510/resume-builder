@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -9,6 +9,7 @@ import { isPricingEnabled, PLANS, type PlanId } from "@/lib/billing/plans";
 import { TAILOR_LIMITS } from "@/lib/ai/tailorShared";
 import { trackEvent } from "@/lib/analytics";
 import { TailorDialog } from "@/components/ai/TailorDialog";
+import { usePlan } from "@/components/billing/usePlan";
 
 /** Entry point for "tailor to a job description" in the editor's side column. */
 export function TailorCard() {
@@ -23,25 +24,9 @@ function TailorCardInner() {
   const hasContent = useResumeStore(
     (s) => s.resume.experience.length > 0 || s.resume.projects.length > 0
   );
-  const [plan, setPlan] = useState<PlanId | null>(null);
   const [open, setOpen] = useState(false);
   const userId = user?.id;
-
-  useEffect(() => {
-    if (!userId) return;
-    let cancelled = false;
-    fetch("/api/billing/status", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((b: { plan?: PlanId }) => {
-        if (!cancelled) setPlan(b.plan ?? "free");
-      })
-      .catch(() => {
-        if (!cancelled) setPlan("free");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
+  const plan = usePlan(userId);
 
   if (loading) return null;
   const effectivePlan: PlanId = userId ? (plan ?? "free") : "free";

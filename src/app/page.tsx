@@ -19,6 +19,7 @@ import { ReorderableSection } from "@/components/editor/ReorderableSection";
 import { ResumePreview } from "@/components/preview/ResumePreview";
 import { ResumeScoreCard } from "@/components/ResumeScoreCard";
 import { TailorCard } from "@/components/ai/TailorCard";
+import { RoastCard } from "@/components/ai/RoastCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Onboarding } from "@/components/onboarding/Onboarding";
 import { faqItems } from "@/lib/faq";
@@ -96,6 +97,7 @@ export default function Home() {
         <div className="lg:sticky lg:top-20 lg:self-start">
           <ResumeScoreCard />
           <TailorCard />
+          <RoastCard />
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Live preview

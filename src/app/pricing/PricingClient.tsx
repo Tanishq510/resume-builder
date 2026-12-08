@@ -12,20 +12,17 @@ import type { CurrentPlan } from "@/lib/billing/currentPlan";
 const FEATURES: Record<PlanId, string[]> = {
   free: [
     "Resume builder, every template, PDF download",
-    `${FAIR_USE.free.roasts} AI resume roast`,
-    "Portfolio website with a watermark",
+    "Resume score with suggestions",
   ],
   weekly: [
     "Everything in Free",
-    `AI resume roasts (${FAIR_USE.weekly.roastsPerWeek} per week)`,
+    `AI resume roasts, Soft to Hell Fire (${FAIR_USE.weekly.roastsPerWeek} per week)`,
     `Tailor your resume to a job description (${FAIR_USE.weekly.tailoredResumesPerWeek} per week)`,
-    "Download your portfolio site, no watermark",
   ],
   monthly: [
     "Everything in Free",
-    `AI resume roasts (up to ${FAIR_USE.monthly.roastsPerMonth} a month)`,
+    `AI resume roasts, Soft to Hell Fire (up to ${FAIR_USE.monthly.roastsPerMonth} a month)`,
     `Job-description tailoring (up to ${FAIR_USE.monthly.tailoredResumesPerMonth} a month)`,
-    "Download your portfolio site, no watermark",
     "Cancel anytime",
   ],
   quarterly: [
