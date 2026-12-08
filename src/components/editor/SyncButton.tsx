@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/components/nav/useNavigate";
 import { Loader2, RefreshCw } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
@@ -22,7 +22,7 @@ const RETURN_TO_KEY = "postAuthReturnTo";
 export function SyncButton() {
   const { user, loading } = useAuth();
   const activeResumeId = useResumeStore((s) => s.activeResumeId);
-  const router = useRouter();
+  const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const retryHandled = useRef(false);
@@ -31,7 +31,8 @@ export function SyncButton() {
     setSaving(true);
     try {
       const row = await saveDraftToCloud();
-      router.push(`/?resumeId=${row.id}`);
+      // "Syncing…" stays until the synced copy opens (no reset on success).
+      navigate(`/?resumeId=${row.id}`, { label: "Opening your synced resume…" });
     } catch {
       if (retriesLeft > 0) {
         // Right after the sign-in redirect the session can take a moment to

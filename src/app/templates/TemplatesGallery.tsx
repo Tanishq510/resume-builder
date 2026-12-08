@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/components/nav/useNavigate";
 import {
   ArrowLeft,
   Briefcase,
@@ -288,7 +288,7 @@ function PreviewDialog({
 }
 
 export function TemplatesGallery() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { confirm } = useDialogs();
   const applyTemplate = useResumeStore((s) => s.applyTemplate);
   const photo = useResumeStore((s) => s.resume.personalInfo.photo) || undefined;
@@ -346,10 +346,10 @@ export function TemplatesGallery() {
       } catch {
         // Autosave in the editor will retry on the next edit.
       }
-      router.push(`/?resumeId=${state.activeResumeId}`);
+      navigate(`/?resumeId=${state.activeResumeId}`, { label: "Applying the new look…" });
       return;
     }
-    router.push("/");
+    navigate("/", { label: "Opening the editor with your template…" });
   }
 
   const visibleCategories = templateCategories.filter(

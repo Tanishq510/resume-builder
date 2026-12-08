@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/components/nav/useNavigate";
+import { FullPageLoader } from "@/components/ui/FullPageLoader";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
@@ -10,14 +11,14 @@ import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const { user, loading } = useAuth();
-  const router = useRouter();
+  const navigate = useNavigate();
   const [signingIn, setSigningIn] = useState(false);
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace("/dashboard");
+      navigate("/dashboard", { replace: true });
     }
-  }, [loading, user, router]);
+  }, [loading, user, navigate]);
 
   // If the user backs out of the Google OAuth screen (or cancels it), the
   // browser can restore this page from the back/forward cache exactly as it
@@ -47,6 +48,18 @@ export default function LoginPage() {
         redirectTo: `${window.location.origin}/auth/callback`,
       },
     });
+  }
+
+  // Already signed in: this page is only a stop on the way to My Resumes,
+  // so don't flash the sign-in card first. While the local session is still
+  // being read (usually instant) the cover fades in only if it's slow.
+  if (loading || user) {
+    return (
+      <FullPageLoader
+        message={user ? "Opening My Resumes…" : "Loading…"}
+        delayed={!user}
+      />
+    );
   }
 
   return (

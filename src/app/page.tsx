@@ -54,19 +54,23 @@ export default function Home() {
   const sectionOrder = useResumeStore((s) => s.sectionOrder);
   const reorderSections = useResumeStore((s) => s.reorderSections);
   const headingOverrides = useResumeStore((s) => s.headingOverrides);
-  const cloudResumeLoading = useResumeStore((s) => s.cloudResumeLoading);
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Static cover for full page loads of /?resumeId=… (revealed by the
+          inline script in layout.tsx before first paint). Same look as
+          CloudResumeLoader's own loading screen, which replaces it. No
+          "flex" class here: the stylesheet decides whether it displays. */}
+      <div
+        aria-hidden
+        className="resume-boot-loader fixed inset-0 z-[60] flex-col items-center justify-center gap-3 bg-white"
+      >
+        <Loader2 size={28} className="animate-spin text-slate-400" />
+        <p className="text-sm text-slate-500">Loading your resume…</p>
+      </div>
       <Suspense fallback={null}>
         <CloudResumeLoader />
       </Suspense>
-      {cloudResumeLoading && (
-        <div className="animate-overlay-fade fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-white">
-          <Loader2 size={28} className="animate-spin text-slate-400" />
-          <p className="text-sm text-slate-500">Loading your resume…</p>
-        </div>
-      )}
       <Onboarding />
       <AccountAwarenessBanner />
       <MobileNotice />
