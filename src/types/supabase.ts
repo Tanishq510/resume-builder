@@ -14,6 +14,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          action: string
+          cached_input_tokens: number | null
+          cost_usd: number | null
+          created_at: string
+          error: string | null
+          finished_at: string | null
+          id: string
+          input_hash: string
+          input_tokens: number | null
+          model: string | null
+          output_tokens: number | null
+          plan: string | null
+          result: Json | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          cached_input_tokens?: number | null
+          cost_usd?: number | null
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          input_hash: string
+          input_tokens?: number | null
+          model?: string | null
+          output_tokens?: number | null
+          plan?: string | null
+          result?: Json | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          cached_input_tokens?: number | null
+          cost_usd?: number | null
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          input_hash?: string
+          input_tokens?: number | null
+          model?: string | null
+          output_tokens?: number | null
+          plan?: string | null
+          result?: Json | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       billing_customers: {
         Row: {
           created_at: string
@@ -254,6 +309,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ai_begin: {
+        Args: {
+          p_action: string
+          p_input_hash: string
+          p_limits: Json
+          p_per_minute?: number
+          p_user: string
+        }
+        Returns: Json
+      }
+      ai_finish: {
+        Args: {
+          p_cached_input_tokens?: number
+          p_cost_usd?: number
+          p_error?: string
+          p_input_tokens?: number
+          p_model?: string
+          p_ok: boolean
+          p_output_tokens?: number
+          p_result?: Json
+          p_usage_id: string
+        }
+        Returns: undefined
+      }
       billing_apply_event: {
         Args: {
           p_data: Json

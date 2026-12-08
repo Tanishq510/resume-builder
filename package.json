@@ -19,6 +19,7 @@
     "mammoth": "^1.12.0",
     "next": "16.2.10",
     "nodemailer": "^10.6.3",
+    "openai": "^7.71.0",
     "pdfjs-dist": "^5.1.91",
     "react": "19.2.4",
     "react-dom": "19.2.4",
