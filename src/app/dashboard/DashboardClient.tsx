@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { useNavigate } from "@/components/nav/useNavigate";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -129,7 +130,7 @@ export function DashboardClient({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
-  const router = useRouter();
+  const navigate = useNavigate();
   const { confirm, prompt } = useDialogs();
 
   // If we landed here because a sign-in redirect (Drive "connect", or the
@@ -141,8 +142,8 @@ export function DashboardClient({
     const returnTo = sessionStorage.getItem("postAuthReturnTo");
     if (!returnTo) return;
     sessionStorage.removeItem("postAuthReturnTo");
-    router.replace(returnTo);
-  }, [router]);
+    navigate(returnTo, { replace: true, label: "Taking you back…" });
+  }, [navigate]);
 
   async function handleCreate() {
     setCreating(true);
@@ -154,8 +155,10 @@ export function DashboardClient({
         headingOverrides: {},
         data: emptyResume,
       });
-      router.push(`/?resumeId=${row.id}`);
-    } finally {
+      // Not reset on success: the button stays on "Creating…" (and the
+      // navigation loader takes over) until the editor replaces this page.
+      navigate(`/?resumeId=${row.id}`, { label: "Opening your new resume…" });
+    } catch {
       setCreating(false);
     }
   }
@@ -292,6 +295,13 @@ export function DashboardClient({
                       className={TEMPLATE_BADGE[resume.templateId].icon}
                     />
                   </div>
+                  {busyId === resume.id ? (
+                    <Loader2
+                      size={16}
+                      className="m-1.5 animate-spin text-slate-400"
+                      aria-label="Working…"
+                    />
+                  ) : null}
                   <CardMenu
                     disabled={busyId === resume.id}
                     onRename={() => handleRename(resume.id)}

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/components/nav/useNavigate";
+import { FullPageLoader } from "@/components/ui/FullPageLoader";
+import { getNavProgress, subscribeNavProgress } from "@/lib/navigation/progress";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useResumeStore } from "@/store/resumeStore";
 import { saveDraftToCloud } from "@/lib/cloud/saveDraftToCloud";
@@ -20,6 +22,29 @@ function markPrompted() {
   }
 }
 
+type CoverState = null | "checking" | "saving";
+
+// Lift the cover once the navigation to the saved resume has landed (the
+// editor's own loading screen covers any fetch after that), or after 20s
+// so a navigation that silently fails can't trap anyone. Call right after
+// navigate(). Not tied to the store: saveDraftToCloud already switches it
+// to the new resume while this page is still on screen.
+function uncoverAfterNavigation(setCovering: (cover: CoverState) => void) {
+  if (!getNavProgress().pending) {
+    setCovering(null);
+    return;
+  }
+  const unsubscribe = subscribeNavProgress(() => {
+    if (!getNavProgress().pending) done();
+  });
+  const safety = setTimeout(done, 20_000);
+  function done() {
+    unsubscribe();
+    clearTimeout(safety);
+    setCovering(null);
+  }
+}
+
 // Runs once, the first time a signed-in session is detected, if the
 // anonymous local draft has real content:
 // - Brand-new account (no cloud resumes yet): the draft is saved to the
@@ -34,9 +59,15 @@ function markPrompted() {
 export function CloudImportPrompt() {
   const { user, loading } = useAuth();
   const userId = user?.id ?? null;
-  const router = useRouter();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  // The silent first-sign-in save: without a cover, the dashboard showed
+  // "No saved resumes yet" for a second or two and then jumped to the editor.
+  // This component lives in the root layout and never unmounts, so the
+  // cover is lifted explicitly once the editor has the saved resume open.
+  const [covering, setCovering] = useState<CoverState>(null);
+
   const hasChecked = useRef(false);
 
   useEffect(() => {
@@ -64,23 +95,33 @@ export function CloudImportPrompt() {
     // Deliberately not cancelled on re-render: the auth listener hands us a
     // fresh user object more than once after sign-in, and dropping this
     // half-way would lose the save. It only ever runs once (hasChecked).
+    // Covered from the start: checking the account takes a round-trip, and
+    // the page underneath (often "No saved resumes yet") is about to change.
+    setCovering("checking");
     listResumes()
       .then(async (existing) => {
         if (existing.length > 0) {
+          setCovering(null);
           setOpen(true);
           return;
         }
+        setCovering("saving");
         const row = await saveDraftToCloud();
         markPrompted();
         // Open the saved resume in the editor (also from /dashboard, whose
         // list was rendered before this save and wouldn't show it yet).
-        router.replace(`/?resumeId=${row.id}`);
+        navigate(`/?resumeId=${row.id}`, {
+          replace: true,
+          label: "Opening your resume…",
+        });
+        uncoverAfterNavigation(setCovering);
       })
       .catch(() => {
         // Couldn't check or save automatically: fall back to asking.
+        setCovering(null);
         setOpen(true);
       });
-  }, [loading, userId, router]);
+  }, [loading, userId, navigate]);
 
   async function handleSave() {
     setSaving(true);
@@ -88,7 +129,9 @@ export function CloudImportPrompt() {
       const row = await saveDraftToCloud();
       markPrompted();
       setOpen(false);
-      router.push(`/?resumeId=${row.id}`);
+      setCovering("saving"); // same cover while the saved copy opens
+      navigate(`/?resumeId=${row.id}`, { label: "Opening your resume…" });
+      uncoverAfterNavigation(setCovering);
     } catch {
       setSaving(false);
     }
@@ -97,6 +140,18 @@ export function CloudImportPrompt() {
   function handleDismiss() {
     markPrompted();
     setOpen(false);
+  }
+
+  if (covering) {
+    return (
+      <FullPageLoader
+        message={
+          covering === "checking"
+            ? "Checking your account…"
+            : "Saving your resume to your account…"
+        }
+      />
+    );
   }
 
   if (!open) return null;
