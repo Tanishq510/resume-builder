@@ -74,6 +74,7 @@ export function CertificatesForm({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Certificate name">
                 <TextInput
+                  data-field={`certificates.${cert.id}.name`}
                   value={cert.name}
                   onChange={(e) =>
                     updateCertificate(cert.id, { name: e.target.value })
@@ -83,6 +84,7 @@ export function CertificatesForm({
               </Field>
               <Field label="Issuing organization">
                 <TextInput
+                  data-field={`certificates.${cert.id}.issuer`}
                   value={cert.issuer}
                   onChange={(e) =>
                     updateCertificate(cert.id, { issuer: e.target.value })
@@ -92,6 +94,7 @@ export function CertificatesForm({
               </Field>
               <Field label="Date">
                 <TextInput
+                  data-field={`certificates.${cert.id}.date`}
                   value={cert.date}
                   onChange={(e) =>
                     updateCertificate(cert.id, { date: e.target.value })
@@ -101,6 +104,7 @@ export function CertificatesForm({
               </Field>
               <Field label="Credential link (optional)">
                 <TextInput
+                  data-field={`certificates.${cert.id}.link`}
                   value={cert.link}
                   onChange={(e) =>
                     updateCertificate(cert.id, { link: e.target.value })

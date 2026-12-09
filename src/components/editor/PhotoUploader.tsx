@@ -48,6 +48,7 @@ export function PhotoUploader({ compact = false }: { compact?: boolean }) {
         onClick={() => inputRef.current?.click()}
         disabled={busy}
         aria-label={photo ? "Replace photo" : "Upload photo"}
+        data-field="personal.photo"
         className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed border-slate-300 bg-slate-50 text-slate-400 hover:border-slate-500 hover:text-slate-600 ${
           compact ? "h-[63px] w-[49px]" : "h-[90px] w-[70px]"
         }`}

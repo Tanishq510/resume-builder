@@ -34,7 +34,11 @@ export function AchievementsForm({
           No achievements added yet.
         </p>
       )}
-      <BulletListEditor bullets={achievements} onChange={setAchievements} />
+      <BulletListEditor
+        bullets={achievements}
+        onChange={setAchievements}
+        fieldPrefix="achievements"
+      />
     </SectionCard>
   );
 }

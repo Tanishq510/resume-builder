@@ -13,7 +13,9 @@ function SkillChips({
   skills,
   onAdd,
   onRemove,
+  field,
 }: {
+  field: string;
   skills: string[];
   onAdd: (skill: string) => void;
   onRemove: (skill: string) => void;
@@ -30,6 +32,7 @@ function SkillChips({
     <div>
       <div className="flex gap-2">
         <TextInput
+          data-field={field}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -128,6 +131,7 @@ export function SkillsForm({
             <div className="mb-3 flex items-end justify-between gap-3">
               <Field label="Group name (optional, e.g. Frontend)">
                 <TextInput
+                  data-field={`skills.${group.id}.name`}
                   value={group.name}
                   onChange={(e) =>
                     updateSkillGroupName(group.id, e.target.value)
@@ -146,6 +150,7 @@ export function SkillsForm({
               )}
             </div>
             <SkillChips
+              field={`skills.${group.id}.skills`}
               skills={group.skills}
               onAdd={(skill) => addSkillToGroup(group.id, skill)}
               onRemove={(skill) => removeSkillFromGroup(group.id, skill)}

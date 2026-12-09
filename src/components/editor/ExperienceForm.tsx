@@ -75,6 +75,7 @@ export function ExperienceForm({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Company">
                 <TextInput
+                  data-field={`experience.${exp.id}.company`}
                   value={exp.company}
                   onChange={(e) =>
                     updateExperience(exp.id, { company: e.target.value })
@@ -84,6 +85,7 @@ export function ExperienceForm({
               </Field>
               <Field label="Job title">
                 <TextInput
+                  data-field={`experience.${exp.id}.role`}
                   value={exp.role}
                   onChange={(e) =>
                     updateExperience(exp.id, { role: e.target.value })
@@ -93,6 +95,7 @@ export function ExperienceForm({
               </Field>
               <Field label="Location">
                 <TextInput
+                  data-field={`experience.${exp.id}.location`}
                   value={exp.location}
                   onChange={(e) =>
                     updateExperience(exp.id, { location: e.target.value })
@@ -103,6 +106,7 @@ export function ExperienceForm({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="Start date">
                   <TextInput
+                    data-field={`experience.${exp.id}.startDate`}
                     value={exp.startDate}
                     onChange={(e) =>
                       updateExperience(exp.id, { startDate: e.target.value })
@@ -112,6 +116,7 @@ export function ExperienceForm({
                 </Field>
                 <Field label="End date">
                   <TextInput
+                    data-field={`experience.${exp.id}.endDate`}
                     value={exp.endDate}
                     disabled={exp.current}
                     onChange={(e) =>
@@ -138,6 +143,7 @@ export function ExperienceForm({
             <div className="mt-3">
               <BulletListEditor
                 bullets={exp.bullets}
+                fieldPrefix={`experience.${exp.id}`}
                 onChange={(bullets) => updateExperience(exp.id, { bullets })}
               />
             </div>

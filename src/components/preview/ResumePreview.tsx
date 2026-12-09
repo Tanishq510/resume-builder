@@ -44,16 +44,18 @@ export function ResumePreview({
     achievements,
   } = resume;
   const v = previewVariants[templateId] ?? previewVariants[defaultTemplateId];
+  // Click-to-edit: in the editor's live preview every piece of text says
+  // which form field it came from (see PreviewPane / useEditorUi.focusField).
+  // Read-only previews (thumbnails, galleries) don't carry these.
+  const edit = (field: string) => (readOnly ? {} : { "data-edit": field });
+  const withIndex = (items: string[]) =>
+    items.map((text, index) => ({ text, index })).filter((b) => b.text);
   const photoVisible = personalInfo.showPhoto !== false;
   const photoSrc = photoVisible ? personalInfo.photo : undefined;
   const showPhotoSlot = !!photoSrc || (photoVisible && placeholderPhoto);
-  const contactParts = [
-    personalInfo.email,
-    personalInfo.phone,
-    personalInfo.location,
-    personalInfo.linkedin,
-    personalInfo.website,
-  ].filter(Boolean);
+  const contactParts = (["email", "phone", "location", "linkedin", "website"] as const)
+    .map((field) => ({ field, text: personalInfo[field] }))
+    .filter((part) => part.text);
 
   const sectionRenderers: Record<SectionId, () => React.ReactNode> = {
     experience: () =>
@@ -70,25 +72,36 @@ export function ResumePreview({
               <div key={exp.id}>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className={v.itemTitleClass}>
-                    {exp.role || "Job Title"}
-                    {exp.company ? `, ${exp.company}` : ""}
+                    <span {...edit(`experience.${exp.id}.role`)}>{exp.role || "Job Title"}</span>
+                    {exp.company && (
+                      <>
+                        , <span {...edit(`experience.${exp.id}.company`)}>{exp.company}</span>
+                      </>
+                    )}
                   </span>
-                  <span className={`whitespace-nowrap ${v.itemDateClass}`}>
+                  <span
+                    {...edit(`experience.${exp.id}.startDate`)}
+                    className={`whitespace-nowrap ${v.itemDateClass}`}
+                  >
                     {dateRange(exp.startDate, exp.endDate, exp.current)}
                   </span>
                 </div>
                 {exp.location && (
-                  <div className={v.itemSubtitleClass}>{exp.location}</div>
+                  <div {...edit(`experience.${exp.id}.location`)} className={v.itemSubtitleClass}>
+                    {exp.location}
+                  </div>
                 )}
                 {exp.bullets.filter(Boolean).length > 0 && (
                   <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                    {exp.bullets
-                      .filter(Boolean)
-                      .map((bullet, i) => (
-                        <li key={i} className={v.bulletClass}>
-                          {bullet}
-                        </li>
-                      ))}
+                    {withIndex(exp.bullets).map(({ text, index }) => (
+                      <li
+                        key={index}
+                        {...edit(`experience.${exp.id}.bullet.${index}`)}
+                        className={v.bulletClass}
+                      >
+                        {text}
+                      </li>
+                    ))}
                   </ul>
                 )}
               </div>
@@ -110,17 +123,32 @@ export function ResumePreview({
               <div key={edu.id}>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className={v.itemTitleClass}>
-                    {[edu.degree, edu.field].filter(Boolean).join(", ") ||
-                      "Degree"}
-                    {edu.school ? ` — ${edu.school}` : ""}
+                    <span {...edit(`education.${edu.id}.degree`)}>
+                      {[edu.degree, edu.field].filter(Boolean).join(", ") || "Degree"}
+                    </span>
+                    {edu.school && (
+                      <>
+                        {" — "}
+                        <span {...edit(`education.${edu.id}.school`)}>{edu.school}</span>
+                      </>
+                    )}
                   </span>
-                  <span className={`whitespace-nowrap ${v.itemDateClass}`}>
+                  <span
+                    {...edit(`education.${edu.id}.startDate`)}
+                    className={`whitespace-nowrap ${v.itemDateClass}`}
+                  >
                     {dateRange(edu.startDate, edu.endDate, false)}
                   </span>
                 </div>
                 {(edu.location || edu.details) && (
                   <div className={v.itemSubtitleClass}>
-                    {[edu.location, edu.details].filter(Boolean).join(" — ")}
+                    {edu.location && (
+                      <span {...edit(`education.${edu.id}.location`)}>{edu.location}</span>
+                    )}
+                    {edu.location && edu.details && " — "}
+                    {edu.details && (
+                      <span {...edit(`education.${edu.id}.details`)}>{edu.details}</span>
+                    )}
                   </div>
                 )}
               </div>
@@ -143,9 +171,11 @@ export function ResumePreview({
               {groups.map((group) => (
                 <p key={group.id} className={v.paragraphClass}>
                   {group.name && (
-                    <span className="font-semibold">{group.name}: </span>
+                    <span {...edit(`skills.${group.id}.name`)} className="font-semibold">
+                      {group.name}:{" "}
+                    </span>
                   )}
-                  {group.skills.join(", ")}
+                  <span {...edit(`skills.${group.id}.skills`)}>{group.skills.join(", ")}</span>
                 </p>
               ))}
             </div>
@@ -166,22 +196,27 @@ export function ResumePreview({
             {projects.map((project) => (
               <div key={project.id}>
                 <div className={v.itemTitleClass}>
-                  {project.name || "Project Name"}
+                  <span {...edit(`projects.${project.id}.name`)}>{project.name || "Project Name"}</span>
                   {project.link && (
-                    <span className="ml-1 font-normal text-slate-500">
+                    <span
+                      {...edit(`projects.${project.id}.link`)}
+                      className="ml-1 font-normal text-slate-500"
+                    >
                       ({project.link})
                     </span>
                   )}
                 </div>
                 {project.bullets.filter(Boolean).length > 0 && (
                   <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                    {project.bullets
-                      .filter(Boolean)
-                      .map((bullet, i) => (
-                        <li key={i} className={v.bulletClass}>
-                          {bullet}
-                        </li>
-                      ))}
+                    {withIndex(project.bullets).map(({ text, index }) => (
+                      <li
+                        key={index}
+                        {...edit(`projects.${project.id}.bullet.${index}`)}
+                        className={v.bulletClass}
+                      >
+                        {text}
+                      </li>
+                    ))}
                   </ul>
                 )}
               </div>
@@ -203,15 +238,24 @@ export function ResumePreview({
               <div key={cert.id}>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className={v.itemTitleClass}>
-                    {cert.name || "Certificate Name"}
-                    {cert.issuer ? `, ${cert.issuer}` : ""}
+                    <span {...edit(`certificates.${cert.id}.name`)}>{cert.name || "Certificate Name"}</span>
+                    {cert.issuer && (
+                      <>
+                        , <span {...edit(`certificates.${cert.id}.issuer`)}>{cert.issuer}</span>
+                      </>
+                    )}
                   </span>
-                  <span className={`whitespace-nowrap ${v.itemDateClass}`}>
+                  <span
+                    {...edit(`certificates.${cert.id}.date`)}
+                    className={`whitespace-nowrap ${v.itemDateClass}`}
+                  >
                     {cert.date}
                   </span>
                 </div>
                 {cert.link && (
-                  <div className={v.itemSubtitleClass}>{cert.link}</div>
+                  <div {...edit(`certificates.${cert.id}.link`)} className={v.itemSubtitleClass}>
+                    {cert.link}
+                  </div>
                 )}
               </div>
             ))}
@@ -228,13 +272,11 @@ export function ResumePreview({
             readOnly={readOnly}
           />
           <ul className="list-disc space-y-0.5 pl-4">
-            {achievements
-              .filter(Boolean)
-              .map((achievement, i) => (
-                <li key={i} className={v.bulletClass}>
-                  {achievement}
-                </li>
-              ))}
+            {withIndex(achievements).map(({ text, index }) => (
+              <li key={index} {...edit(`achievements.bullet.${index}`)} className={v.bulletClass}>
+                {text}
+              </li>
+            ))}
           </ul>
         </section>
       ),
@@ -254,6 +296,7 @@ export function ResumePreview({
             // A data URL the user uploaded — next/image adds nothing here.
             // eslint-disable-next-line @next/next/no-img-element
             <img
+              {...edit("personal.photo")}
               src={photoSrc}
               alt={personalInfo.fullName || "Profile photo"}
               className="h-[108px] w-[84px] shrink-0 object-cover"
@@ -270,12 +313,23 @@ export function ResumePreview({
             </div>
           ))}
         <div className={showPhotoSlot ? "min-w-0 flex-1" : undefined}>
-          <p className={v.nameClass}>{personalInfo.fullName || "Your Name"}</p>
+          <p className={v.nameClass}>
+            <span {...edit("personal.fullName")}>{personalInfo.fullName || "Your Name"}</span>
+          </p>
           {personalInfo.jobTitle && (
-            <p className={v.jobTitleClass}>{personalInfo.jobTitle}</p>
+            <p className={v.jobTitleClass}>
+              <span {...edit("personal.jobTitle")}>{personalInfo.jobTitle}</span>
+            </p>
           )}
           {contactParts.length > 0 && (
-            <p className={v.contactClass}>{contactParts.join("  |  ")}</p>
+            <p className={v.contactClass}>
+              {contactParts.map((part, i) => (
+                <Fragment key={part.field}>
+                  {i > 0 && "  |  "}
+                  <span {...edit(`personal.${part.field}`)}>{part.text}</span>
+                </Fragment>
+              ))}
+            </p>
           )}
         </div>
       </header>
@@ -288,7 +342,9 @@ export function ResumePreview({
             className={v.sectionTitleClass}
             readOnly={readOnly}
           />
-          <p className={v.paragraphClass}>{personalInfo.summary}</p>
+          <p {...edit("personal.summary")} className={v.paragraphClass}>
+            {personalInfo.summary}
+          </p>
         </section>
       )}
 
