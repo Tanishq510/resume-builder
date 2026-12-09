@@ -1,5 +1,6 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { useEditorUi } from "@/store/editorUiStore";
@@ -14,7 +15,17 @@ export function PreviewPane() {
   const sectionOrder = useResumeStore((s) => s.sectionOrder);
   const headingOverrides = useResumeStore((s) => s.headingOverrides);
   const setTab = useEditorUi((s) => s.setTab);
+  const focusField = useEditorUi((s) => s.focusField);
   const templateName = templateOptions.find((t) => t.id === templateId)?.name ?? "Template";
+
+  // Click-to-edit: every line of the preview names the input it came from
+  // (data-edit). Headings are left out: clicking one renames it in place.
+  const openEditor = (e: MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("button, input, textarea, [contenteditable]")) return;
+    const field = target.closest<HTMLElement>("[data-edit]")?.dataset.edit;
+    if (field) focusField(field);
+  };
 
   return (
     <section aria-label="Live preview" className="mx-auto w-full max-w-[720px]">
@@ -26,9 +37,16 @@ export function PreviewPane() {
         >
           {templateName} template <ChevronDown size={14} aria-hidden />
         </button>
-        <span className="text-[13px] text-slate-600">What you see is what an ATS reads.</span>
+        <span className="text-[13px] text-slate-600">
+          <span className="[@media(pointer:coarse)]:hidden">Click</span>
+          <span className="hidden [@media(pointer:coarse)]:inline">Tap</span> any line to edit it.
+        </span>
       </div>
-      <div data-tour="preview" className="overflow-hidden rounded-sm shadow-[0_1px_2px_rgba(23,33,58,0.12),0_12px_32px_rgba(23,33,58,0.10)]">
+      {/* A pointer shortcut only: every field is also reachable from the Write tab. */}
+      <div
+        data-tour="preview"
+        onClick={openEditor}
+        className="resume-editable overflow-hidden rounded-sm shadow-[0_1px_2px_rgba(23,33,58,0.12),0_12px_32px_rgba(23,33,58,0.10)]">
         <ScaledPage>
           <ResumePreview
             resume={resume}

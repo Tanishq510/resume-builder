@@ -19,6 +19,24 @@ interface EditorUiState {
   toggleSection: (key: WriteSectionKey) => void;
   /** Jump to a section from elsewhere (a score fix, the next-step row). */
   goToSection: (key: WriteSectionKey) => void;
+  /**
+   * Jump to one input from a click on the preview. `field` is the
+   * preview's data-edit value ("experience.<id>.bullet.2"); the matching
+   * input carries the same string as data-field. Opens the section, brings
+   * the input to the middle of the screen, focuses it and flashes it.
+   */
+  focusField: (field: string) => void;
+}
+
+const FLASH_MS = 1600;
+
+/** Wait for React to render the section, then find the input. */
+function whenRendered(field: string, run: (el: HTMLElement) => void, triesLeft = 12) {
+  requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>(`[data-field="${CSS.escape(field)}"]`);
+    if (el) run(el);
+    else if (triesLeft > 0) whenRendered(field, run, triesLeft - 1);
+  });
 }
 
 export const useEditorUi = create<EditorUiState>((set) => ({
@@ -37,5 +55,27 @@ export const useEditorUi = create<EditorUiState>((set) => ({
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
       })
     );
+  },
+  focusField: (field) => {
+    const section = field.split(".")[0];
+    set({ tab: "write", openSection: section });
+    whenRendered(field, (el) => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+      // Caret at the end, ready to keep typing.
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        const end = el.value.length;
+        try {
+          el.setSelectionRange(end, end);
+        } catch {
+          // Some input types (email) don't support selection ranges.
+        }
+      }
+      el.classList.remove("field-flash");
+      void el.offsetWidth; // restart the animation on a repeat click
+      el.classList.add("field-flash");
+      window.setTimeout(() => el.classList.remove("field-flash"), FLASH_MS);
+    });
   },
 }));

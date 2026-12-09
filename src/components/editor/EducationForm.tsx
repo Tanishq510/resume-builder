@@ -73,6 +73,7 @@ export function EducationForm({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="School">
                 <TextInput
+                  data-field={`education.${edu.id}.school`}
                   value={edu.school}
                   onChange={(e) =>
                     updateEducation(edu.id, { school: e.target.value })
@@ -82,6 +83,7 @@ export function EducationForm({
               </Field>
               <Field label="Location">
                 <TextInput
+                  data-field={`education.${edu.id}.location`}
                   value={edu.location}
                   onChange={(e) =>
                     updateEducation(edu.id, { location: e.target.value })
@@ -91,6 +93,7 @@ export function EducationForm({
               </Field>
               <Field label="Degree">
                 <TextInput
+                  data-field={`education.${edu.id}.degree`}
                   value={edu.degree}
                   onChange={(e) =>
                     updateEducation(edu.id, { degree: e.target.value })
@@ -100,6 +103,7 @@ export function EducationForm({
               </Field>
               <Field label="Field of study">
                 <TextInput
+                  data-field={`education.${edu.id}.field`}
                   value={edu.field}
                   onChange={(e) =>
                     updateEducation(edu.id, { field: e.target.value })
@@ -109,6 +113,7 @@ export function EducationForm({
               </Field>
               <Field label="Start date">
                 <TextInput
+                  data-field={`education.${edu.id}.startDate`}
                   value={edu.startDate}
                   onChange={(e) =>
                     updateEducation(edu.id, { startDate: e.target.value })
@@ -118,6 +123,7 @@ export function EducationForm({
               </Field>
               <Field label="End date">
                 <TextInput
+                  data-field={`education.${edu.id}.endDate`}
                   value={edu.endDate}
                   onChange={(e) =>
                     updateEducation(edu.id, { endDate: e.target.value })
@@ -129,6 +135,7 @@ export function EducationForm({
             <div className="mt-3">
               <Field label="Additional details (optional)">
                 <TextInput
+                  data-field={`education.${edu.id}.details`}
                   value={edu.details}
                   onChange={(e) =>
                     updateEducation(edu.id, { details: e.target.value })

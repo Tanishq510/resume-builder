@@ -37,6 +37,39 @@ body {
   padding-inline: 0.15em;
 }
 
+/* Click-to-edit: lines in the editor's live preview, and the input a click
+   lands on. Screen only; print and the PDF never see these. */
+@media screen {
+  .resume-editable [data-edit] {
+    cursor: pointer;
+    border-radius: 2px;
+  }
+}
+@media screen and (hover: hover) {
+  .resume-editable [data-edit]:hover {
+    background-color: var(--color-marker-soft);
+    box-shadow: 0 0 0 2px var(--color-marker-soft);
+  }
+}
+@keyframes field-flash {
+  0%, 35% {
+    background-color: var(--color-marker-soft);
+    box-shadow: 0 0 0 3px var(--color-marker);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+.field-flash {
+  animation: field-flash 1.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-flash {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--color-marker);
+  }
+}
+
 @keyframes overlay-fade-in {
   from {
     opacity: 0;
