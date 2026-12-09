@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDodoClient } from "@/lib/billing/dodo";
+import { isPricingEnabled } from "@/lib/billing/plans";
 
 // Sends the signed-in user to Dodo's customer portal (cancel, change card,
 // invoices). The customer id comes from the user's own billing row (RLS),
 // never from the query string, so nobody can open someone else's portal.
 export async function GET(request: Request) {
+  // Pricing off (production until launch): there's no billing to manage.
+  if (!isPricingEnabled()) return new NextResponse(null, { status: 404 });
   const origin = new URL(request.url).origin;
   const supabase = await createClient();
   const {

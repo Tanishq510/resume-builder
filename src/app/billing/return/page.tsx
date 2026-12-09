@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ReturnClient } from "@/app/billing/return/ReturnClient";
-import { isPaidPlanId } from "@/lib/billing/plans";
+import { isPaidPlanId, isPricingEnabled } from "@/lib/billing/plans";
 
 export const metadata: Metadata = {
   title: "Payment",
@@ -15,6 +16,7 @@ export default async function BillingReturnPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  if (!isPricingEnabled()) notFound();
   const params = await searchParams;
   const status = typeof params.status === "string" ? params.status : null;
   const plan = isPaidPlanId(params.plan) ? params.plan : null;
