@@ -14,6 +14,228 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          action: string
+          cached_input_tokens: number | null
+          cost_usd: number | null
+          created_at: string
+          error: string | null
+          finished_at: string | null
+          id: string
+          input_hash: string
+          input_tokens: number | null
+          model: string | null
+          output_tokens: number | null
+          plan: string | null
+          result: Json | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          cached_input_tokens?: number | null
+          cost_usd?: number | null
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          input_hash: string
+          input_tokens?: number | null
+          model?: string | null
+          output_tokens?: number | null
+          plan?: string | null
+          result?: Json | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          cached_input_tokens?: number | null
+          cost_usd?: number | null
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          input_hash?: string
+          input_tokens?: number | null
+          model?: string | null
+          output_tokens?: number | null
+          plan?: string | null
+          result?: Json | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      billing_customers: {
+        Row: {
+          created_at: string
+          dodo_customer_id: string
+          email: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dodo_customer_id: string
+          email?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dodo_customer_id?: string
+          email?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      billing_passes: {
+        Row: {
+          created_at: string
+          ends_at: string
+          payment_id: string
+          revoked_at: string | null
+          starts_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at: string
+          payment_id: string
+          revoked_at?: string | null
+          starts_at: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          payment_id?: string
+          revoked_at?: string | null
+          starts_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      billing_payments: {
+        Row: {
+          currency: string | null
+          dodo_customer_id: string | null
+          paid_at: string
+          payment_id: string
+          plan: string | null
+          product_id: string | null
+          refunded_at: string | null
+          status: string
+          subscription_id: string | null
+          total_amount: number | null
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          currency?: string | null
+          dodo_customer_id?: string | null
+          paid_at: string
+          payment_id: string
+          plan?: string | null
+          product_id?: string | null
+          refunded_at?: string | null
+          status: string
+          subscription_id?: string | null
+          total_amount?: number | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          currency?: string | null
+          dodo_customer_id?: string | null
+          paid_at?: string
+          payment_id?: string
+          plan?: string | null
+          product_id?: string | null
+          refunded_at?: string | null
+          status?: string
+          subscription_id?: string | null
+          total_amount?: number | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      billing_subscriptions: {
+        Row: {
+          cancel_at_next_billing_date: boolean
+          created_at: string
+          dodo_customer_id: string | null
+          last_event_at: string
+          next_billing_date: string | null
+          plan: string | null
+          product_id: string
+          revoked_at: string | null
+          status: string
+          subscription_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_at_next_billing_date?: boolean
+          created_at?: string
+          dodo_customer_id?: string | null
+          last_event_at: string
+          next_billing_date?: string | null
+          plan?: string | null
+          product_id: string
+          revoked_at?: string | null
+          status: string
+          subscription_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          cancel_at_next_billing_date?: boolean
+          created_at?: string
+          dodo_customer_id?: string | null
+          last_event_at?: string
+          next_billing_date?: string | null
+          plan?: string | null
+          product_id?: string
+          revoked_at?: string | null
+          status?: string
+          subscription_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      billing_webhook_events: {
+        Row: {
+          received_at: string
+          result: string | null
+          type: string
+          webhook_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          received_at?: string
+          result?: string | null
+          type: string
+          webhook_id: string
+        }
+        Update: {
+          received_at?: string
+          result?: string | null
+          type?: string
+          webhook_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -87,7 +309,58 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ai_begin: {
+        Args: {
+          p_action: string
+          p_input_hash: string
+          p_limits: Json
+          p_per_minute?: number
+          p_user: string
+        }
+        Returns: Json
+      }
+      ai_finish: {
+        Args: {
+          p_cached_input_tokens?: number
+          p_cost_usd?: number
+          p_error?: string
+          p_input_tokens?: number
+          p_model?: string
+          p_ok: boolean
+          p_output_tokens?: number
+          p_result?: Json
+          p_usage_id: string
+        }
+        Returns: undefined
+      }
+      billing_apply_event: {
+        Args: {
+          p_data: Json
+          p_occurred_at: string
+          p_plan: string
+          p_type: string
+          p_webhook_id: string
+        }
+        Returns: string
+      }
+      billing_plan_for: {
+        Args: { p_user: string }
+        Returns: {
+          access_until: string
+          cancel_at_period_end: boolean
+          plan: string
+          source: string
+        }[]
+      }
+      my_billing_plan: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          access_until: string
+          cancel_at_period_end: boolean
+          plan: string
+          source: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

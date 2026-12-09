@@ -2,22 +2,15 @@
 
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
-import { useResumeStore, SectionId } from "@/store/resumeStore";
+import { useEditorUi } from "@/store/editorUiStore";
 import { CloudResumeLoader } from "@/components/cloud/CloudResumeLoader";
-import { Toolbar } from "@/components/Toolbar";
-import { MobileNotice } from "@/components/MobileNotice";
 import { AccountAwarenessBanner } from "@/components/AccountAwarenessBanner";
-import { TemplateSelector } from "@/components/editor/TemplateSelector";
-import { PersonalInfoForm } from "@/components/editor/PersonalInfoForm";
-import { ExperienceForm } from "@/components/editor/ExperienceForm";
-import { EducationForm } from "@/components/editor/EducationForm";
-import { SkillsForm } from "@/components/editor/SkillsForm";
-import { ProjectsForm } from "@/components/editor/ProjectsForm";
-import { CertificatesForm } from "@/components/editor/CertificatesForm";
-import { AchievementsForm } from "@/components/editor/AchievementsForm";
-import { ReorderableSection } from "@/components/editor/ReorderableSection";
-import { ResumePreview } from "@/components/preview/ResumePreview";
-import { ResumeScoreCard } from "@/components/ResumeScoreCard";
+import { EditorHeader } from "@/components/editor/shell/EditorHeader";
+import { DesktopTabs, MobileTabBar } from "@/components/editor/shell/EditorTabs";
+import { WriteTab } from "@/components/editor/shell/WriteTab";
+import { DesignTab } from "@/components/editor/shell/DesignTab";
+import { ImproveTab } from "@/components/editor/shell/ImproveTab";
+import { PreviewPane } from "@/components/editor/shell/PreviewPane";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Onboarding } from "@/components/onboarding/Onboarding";
 import { faqItems } from "@/lib/faq";
@@ -35,84 +28,47 @@ const faqJsonLd = {
   })),
 };
 
-const SECTION_COMPONENTS: Record<
-  SectionId,
-  React.ComponentType<{ dragHandle?: React.ReactNode }>
-> = {
-  experience: ExperienceForm,
-  education: EducationForm,
-  skills: SkillsForm,
-  projects: ProjectsForm,
-  certificates: CertificatesForm,
-  achievements: AchievementsForm,
-};
-
 export default function Home() {
-  const resume = useResumeStore((s) => s.resume);
-  const templateId = useResumeStore((s) => s.templateId);
-  const sectionOrder = useResumeStore((s) => s.sectionOrder);
-  const reorderSections = useResumeStore((s) => s.reorderSections);
-  const headingOverrides = useResumeStore((s) => s.headingOverrides);
-  const cloudResumeLoading = useResumeStore((s) => s.cloudResumeLoading);
+  const tab = useEditorUi((s) => s.tab);
+  // Preview is a phone-only tab; desktop always shows the preview beside
+  // the panel, so there it means Write.
+  const panel = tab === "preview" ? "write" : tab;
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-desk">
+      {/* Static cover for full page loads of /?resumeId=… (revealed by the
+          inline script in layout.tsx before first paint). Same look as
+          CloudResumeLoader's own loading screen, which replaces it. No
+          "flex" class here: the stylesheet decides whether it displays. */}
+      <div
+        aria-hidden
+        className="resume-boot-loader fixed inset-0 z-[60] flex-col items-center justify-center gap-3 bg-white"
+      >
+        <Loader2 size={28} className="animate-spin text-slate-400" />
+        <p className="text-sm text-slate-500">Loading your resume…</p>
+      </div>
       <Suspense fallback={null}>
         <CloudResumeLoader />
       </Suspense>
-      {cloudResumeLoading && (
-        <div className="animate-overlay-fade fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-white">
-          <Loader2 size={28} className="animate-spin text-slate-400" />
-          <p className="text-sm text-slate-500">Loading your resume…</p>
-        </div>
-      )}
       <Onboarding />
       <AccountAwarenessBanner />
-      <MobileNotice />
-      <Toolbar />
-      <main className="mx-auto grid w-full max-w-[1400px] flex-1 grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="space-y-5">
-          <TemplateSelector />
-          <PersonalInfoForm />
-          {sectionOrder.map((sectionId, index) => {
-            const SectionComponent = SECTION_COMPONENTS[sectionId];
-            return (
-              <ReorderableSection
-                key={sectionId}
-                index={index}
-                count={sectionOrder.length}
-                onReorder={reorderSections}
-              >
-                {(dragHandle) => <SectionComponent dragHandle={dragHandle} />}
-              </ReorderableSection>
-            );
-          })}
+      <EditorHeader />
+      <main id="editor-main" className="mx-auto w-full max-w-[1440px] flex-1 bg-desk px-3 pb-28 pt-3 sm:px-6 lg:grid lg:grid-cols-[minmax(380px,480px)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:bg-transparent lg:pb-12 lg:pt-6">
+        <div className={tab === "preview" ? "hidden lg:block" : ""}>
+          <DesktopTabs />
+          {panel === "write" && <WriteTab />}
+          {panel === "design" && <DesignTab />}
+          {panel === "improve" && <ImproveTab />}
         </div>
-        <div className="lg:sticky lg:top-20 lg:self-start">
-          <ResumeScoreCard />
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Live preview
-            </span>
-            <span className="text-xs text-slate-400">
-              Single column · standard headings · no tables or icons
-            </span>
-          </div>
-          <div
-            data-tour="preview"
-            className="max-h-[calc(100vh-14rem)] overflow-y-auto rounded-lg border border-slate-200 bg-slate-100 p-4 shadow-inner"
-          >
-            <div className="shadow-md">
-              <ResumePreview
-                resume={resume}
-                templateId={templateId}
-                sectionOrder={sectionOrder}
-                headingOverrides={headingOverrides}
-              />
-            </div>
-          </div>
+        <div
+          className={`${
+            tab === "preview" ? "" : "hidden"
+          } lg:sticky lg:top-[88px] lg:block lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto lg:pb-4`}
+        >
+          <PreviewPane />
         </div>
       </main>
+      <MobileTabBar />
 
       <section className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-[900px] px-4 py-16 sm:px-6">

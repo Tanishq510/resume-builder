@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { CloudImportPrompt } from "@/components/auth/CloudImportPrompt";
 import { DialogProvider } from "@/components/ui/DialogProvider";
+import { NavigationFeedback } from "@/components/nav/NavigationFeedback";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = "G-ZFEQLB8PK5";
@@ -16,6 +18,13 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+// The app's own type (resume templates set their own fonts and aren't
+// affected). A sturdy grotesk that stays readable at small sizes on phones.
+const brandSans = Schibsted_Grotesk({
+  variable: "--font-brand",
   subsets: ["latin"],
 });
 
@@ -116,9 +125,26 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${brandSans.variable} h-full antialiased`}
+      // The inline script below may add data-resume-boot before React
+      // hydrates; that attribute is ours, not a real mismatch.
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          // Runs while the HTML is parsed, before the first paint: when a
+          // saved resume is opened by its link, cover the editor's static
+          // sample content right away (see .resume-boot-loader).
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(location.pathname==="/"&&/[?&]resumeId=/.test(location.search))document.documentElement.setAttribute("data-resume-boot","")}catch(e){}',
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
+        <Suspense fallback={null}>
+          <NavigationFeedback />
+        </Suspense>
         <meta name="apple-mobile-web-app-title" content="Free Resume Builder" />
         <script
           type="application/ld+json"

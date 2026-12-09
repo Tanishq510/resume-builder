@@ -9,7 +9,6 @@ import {
   Loader2,
   MoreVertical,
   Sparkles,
-  Trash2,
   Upload,
 } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
@@ -55,7 +54,6 @@ function ImportToast({ status }: { status: ImportStatus }) {
 export function MoreMenu() {
   const importResume = useResumeStore((s) => s.importResume);
   const loadSample = useResumeStore((s) => s.loadSample);
-  const clearAll = useResumeStore((s) => s.clearAll);
   const restoreSnapshot = useResumeStore((s) => s.restoreSnapshot);
   const isSamplePreview = useResumeStore((s) => s.isSamplePreview);
   const openOverview = useOnboardingStore((s) => s.openOverview);
@@ -181,20 +179,6 @@ export function MoreMenu() {
     }
   };
 
-  const handleClear = async () => {
-    setOpen(false);
-    if (
-      await confirm({
-        title: "Clear all resume data?",
-        message: "This can't be undone.",
-        confirmLabel: "Clear all",
-        danger: true,
-      })
-    ) {
-      clearAll();
-    }
-  };
-
   const handleAbout = () => {
     setOpen(false);
     openOverview();
@@ -218,34 +202,36 @@ export function MoreMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label="More: import, sample, tour"
         title="More"
-        className="flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        className="flex h-11 w-10 items-center justify-center rounded-lg text-ink hover:bg-slate-100"
       >
         {importStatus.state === "loading" ? (
-          <Loader2 size={16} className="animate-spin" />
+          <Loader2 size={18} className="animate-spin" aria-hidden />
         ) : (
-          <MoreVertical size={16} />
+          <MoreVertical size={18} aria-hidden />
         )}
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute right-0 top-full z-40 mt-2 w-64 overflow-hidden rounded-xl border border-rule bg-white py-1.5 shadow-lg"
         >
           <button
             type="button"
             role="menuitem"
             onClick={handleUploadClick}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            className="flex min-h-11 w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-ink hover:bg-slate-50"
           >
-            <Upload size={14} /> Upload resume
+            <Upload size={14} /> Import a resume
+            <span className="ml-auto text-xs text-graphite">PDF, Word, JSON</span>
           </button>
           <div className="my-1 border-t border-slate-100" />
           <button
             type="button"
             role="menuitem"
             onClick={handleLoadSample}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            className="flex min-h-11 w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-ink hover:bg-slate-50"
           >
             <Sparkles size={14} />
             Load sample data
@@ -255,20 +241,12 @@ export function MoreMenu() {
               </span>
             )}
           </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={handleClear}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
-          >
-            <Trash2 size={14} /> Clear all
-          </button>
           <div className="my-1 border-t border-slate-100" />
           <button
             type="button"
             role="menuitem"
             onClick={handleAbout}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            className="flex min-h-11 w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-ink hover:bg-slate-50"
           >
             <CircleHelp size={14} /> About &amp; tour
           </button>

@@ -15,43 +15,37 @@ const steps: TourStep[] = [
   {
     target: "personal-info",
     title: "Start with your details",
-    body: "Fill in your contact info here — keep it plain text so it stays ATS-parseable.",
+    body: "Tap a section to open it. Only one is open at a time, and everything saves as you type.",
     placement: "bottom",
   },
   {
     target: "sections",
-    title: "Add your experience",
-    body: "Add work history, education, skills, projects, and certificates below. Everything here is optional.",
+    title: "Fill in what you have",
+    body: "Experience, education, skills, projects. Closed sections show a one-line summary, and empty ones stay off your PDF.",
     placement: "top",
   },
   {
-    target: "drag-handle",
-    title: "Reorder sections",
-    body: "Drag this handle to move a section — put what matters most for the job near the top.",
-    placement: "right",
-  },
-  {
-    target: "template-selector",
-    title: "Try a template",
-    body: "Switch between ATS-safe templates from up here without breaking parsing.",
+    target: "editor-tabs",
+    title: "Design and Improve",
+    body: "Design has templates and section order. Improve has your resume score and what to fix first.",
     placement: "bottom",
   },
   {
     target: "preview",
-    title: "Watch it update live",
-    body: "This panel mirrors exactly what a recruiter — and an ATS — will see, as you type.",
+    title: "See the real page",
+    body: "This is exactly what a recruiter, and an ATS, will see.",
     placement: "left",
   },
   {
     target: "download",
     title: "Download when ready",
-    body: "Export a polished PDF or a plain Markdown file any time you're happy with it.",
+    body: "PDF in one tap. The arrow has Google Drive, Markdown and a JSON backup.",
     placement: "bottom",
   },
   {
     target: "import",
-    title: "Import an existing resume",
-    body: "Already have one? Open this menu and choose \"Upload resume\" — PDF, DOCX, TXT, or MD all work, and this tool will prefill the form for you.",
+    title: "Already have a resume?",
+    body: "Open this menu and choose Import a resume. PDF, Word, TXT and JSON all work.",
     placement: "bottom",
   },
 ];
@@ -71,11 +65,20 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), Math.max(min, max));
 }
 
+// Some targets exist twice, one per screen size (the phone tab bar and the
+// desktop tabs); use whichever is actually on screen.
+function findVisibleElement(target: string): Element | null {
+  for (const el of document.querySelectorAll(`[data-tour="${target}"]`)) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) return el;
+  }
+  return null;
+}
+
 function findVisibleRect(target: string): Rect | null {
-  const el = document.querySelector(`[data-tour="${target}"]`);
+  const el = findVisibleElement(target);
   if (!el) return null;
   const r = el.getBoundingClientRect();
-  if (r.width === 0 || r.height === 0) return null;
   return { top: r.top, left: r.left, width: r.width, height: r.height };
 }
 
@@ -90,7 +93,7 @@ export function WalkthroughTour({ onClose }: { onClose: () => void }) {
   }, [current.target]);
 
   useEffect(() => {
-    const el = document.querySelector(`[data-tour="${current.target}"]`);
+    const el = findVisibleElement(current.target);
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
     const t = window.setTimeout(reposition, 320);
     return () => window.clearTimeout(t);

@@ -26,6 +26,7 @@ export function ProjectsForm({
   return (
     <SectionCard
       title="Projects"
+      sectionKey="projects"
       titleContent={
         <EditableHeading
           section="projects"
@@ -33,7 +34,7 @@ export function ProjectsForm({
           className="text-sm font-semibold text-slate-900"
         />
       }
-      description="Optional. Useful for showcasing side projects, open source work, or portfolio pieces."
+      description="Optional. Side projects, open source or portfolio work."
       dragHandle={dragHandle}
       action={
         <button

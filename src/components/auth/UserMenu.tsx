@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, FileText, Loader2, LogOut } from "lucide-react";
+import { ChevronDown, CreditCard, FileText, Loader2, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
 import { useResumeStore } from "@/store/resumeStore";
 import { createClient } from "@/lib/supabase/client";
+import { isPricingEnabled } from "@/lib/billing/plans";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -117,7 +118,7 @@ export function UserMenu() {
     return (
       <Link
         href="/login"
-        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        className="flex h-11 items-center rounded-lg border border-rule bg-white px-3 text-sm font-semibold text-ink hover:bg-slate-50"
       >
         Sign in
       </Link>
@@ -144,7 +145,7 @@ export function UserMenu() {
         }}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-1.5 rounded-full py-0.5 pl-0.5 pr-2 hover:bg-slate-100"
+        className="flex h-11 items-center gap-1.5 rounded-full pl-1 pr-1 hover:bg-slate-100 sm:pr-2"
       >
         {avatarUrl ? (
           <Image
@@ -163,7 +164,7 @@ export function UserMenu() {
         <span className="hidden max-w-[10rem] truncate text-sm font-medium text-slate-700 sm:inline">
           {name}
         </span>
-        <ChevronDown size={14} className="text-slate-400" />
+        <ChevronDown size={14} className="hidden text-slate-400 sm:block" />
       </button>
       {open && (
         <div
@@ -184,6 +185,16 @@ export function UserMenu() {
           >
             <MyResumesLabel />
           </Link>
+          {isPricingEnabled() && (
+            <Link
+              href="/pricing"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <CreditCard size={14} aria-hidden /> Plans &amp; billing
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

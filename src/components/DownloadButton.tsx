@@ -282,65 +282,59 @@ export function DownloadButton() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeResumeId]);
 
+  const menuItem =
+    "flex w-full items-start gap-2.5 px-4 py-2.5 text-left text-sm text-ink hover:bg-slate-50";
   return (
     <div className="relative" data-tour="download" ref={containerRef}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        disabled={isGenerating}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className="flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isGenerating ? (
-          <Loader2 size={16} className="animate-spin" />
-        ) : (
-          <Download size={16} />
-        )}
-        Download
-        <ChevronDown
-          size={14}
-          className={`transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
+      <div className="flex h-11">
+        <button
+          type="button"
+          onClick={handleDownloadPdf}
+          disabled={isGenerating}
+          className="flex items-center gap-2 rounded-l-lg bg-ink pl-3 pr-3 text-sm font-semibold text-white hover:bg-ink-soft disabled:cursor-wait disabled:opacity-80 sm:pl-4"
+        >
+          {isGenerating ? (
+            <Loader2 size={16} className="animate-spin" aria-hidden />
+          ) : (
+            <Download size={16} aria-hidden />
+          )}
+          <span className="sm:hidden">{isGenerating ? "PDF…" : "PDF"}</span>
+          <span className="hidden sm:inline">{isGenerating ? "Preparing PDF…" : "Download PDF"}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label="More download options"
+          className={`flex w-9 items-center justify-center rounded-r-lg border-l border-ink-soft text-white hover:bg-ink-soft ${
+            open ? "bg-ink-soft" : "bg-ink"
+          }`}
+        >
+          <ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+        </button>
+      </div>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+          aria-label="Download options"
+          className="absolute right-0 top-full z-40 mt-2 w-72 overflow-hidden rounded-xl border border-rule bg-white py-1.5 shadow-lg"
         >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={handleDownloadPdf}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
-          >
-            <Download size={14} /> Download PDF
+          <button type="button" role="menuitem" onClick={handleDownloadPdf} className={menuItem}>
+            <Download size={16} className="mt-0.5 shrink-0 text-graphite" aria-hidden />
+            <span><span className="block font-medium">PDF</span><span className="block text-xs text-graphite">What you send to recruiters</span></span>
           </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={handleDownloadMarkdown}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
-          >
-            <FileDown size={14} /> Download Markdown
+          <button type="button" role="menuitem" onClick={handleSaveToDrive} className={menuItem}>
+            <CloudUpload size={16} className="mt-0.5 shrink-0 text-graphite" aria-hidden />
+            <span><span className="block font-medium">Save to Google Drive</span><span className="block text-xs text-graphite">A PDF copy in your Drive</span></span>
           </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={handleDownloadJson}
-            title="A backup you can re-import later via More → Upload resume"
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
-          >
-            <FileJson size={14} /> Download JSON
+          <button type="button" role="menuitem" onClick={handleDownloadMarkdown} className={menuItem}>
+            <FileDown size={16} className="mt-0.5 shrink-0 text-graphite" aria-hidden />
+            <span><span className="block font-medium">Markdown</span><span className="block text-xs text-graphite">Plain text for job portals</span></span>
           </button>
-          <div className="my-1 border-t border-slate-100" />
-          <button
-            type="button"
-            role="menuitem"
-            onClick={handleSaveToDrive}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
-          >
-            <CloudUpload size={14} /> Save to Google Drive
+          <button type="button" role="menuitem" onClick={handleDownloadJson} className={menuItem}>
+            <FileJson size={16} className="mt-0.5 shrink-0 text-graphite" aria-hidden />
+            <span><span className="block font-medium">JSON backup</span><span className="block text-xs text-graphite">Bring it back later with Import a resume</span></span>
           </button>
         </div>
       )}

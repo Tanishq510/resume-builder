@@ -91,6 +91,7 @@ export function SkillsForm({
   return (
     <SectionCard
       title="Skills"
+      sectionKey="skills"
       titleContent={
         <EditableHeading
           section="skills"
@@ -98,7 +99,7 @@ export function SkillsForm({
           className="text-sm font-semibold text-slate-900"
         />
       }
-      description="List exact keywords from the job description (e.g. 'Project Management' not 'PM') — ATS systems match on exact text. Optionally split them into groups like Frontend, Backend, Cloud."
+      description="Use the job post's exact words (Project Management, not PM). ATS match on exact text."
       dragHandle={dragHandle}
       action={
         <button

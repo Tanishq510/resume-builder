@@ -8,14 +8,33 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-brand), Arial, Helvetica, sans-serif;
   --font-mono: var(--font-geist-mono);
+}
+
+/* Editor palette: ink on a cool desk, and one highlighter that marks the
+   single next thing to do (active tab, next step, the fix to make). */
+@theme {
+  --color-ink: #17213a;
+  --color-ink-soft: #3b4a6b;
+  --color-desk: #eef1f5;
+  --color-rule: #dce1e9;
+  --color-graphite: #5a6478;
+  --color-marker: #f5e15a;
+  --color-marker-soft: #fdf7cf;
+  --color-marker-ink: #6b5a00;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-brand), Arial, Helvetica, sans-serif;
+}
+
+/* A highlighter stroke behind text: the bottom half of the line only. */
+.marker {
+  background-image: linear-gradient(transparent 52%, var(--color-marker) 52%, var(--color-marker) 94%, transparent 94%);
+  padding-inline: 0.15em;
 }
 
 @keyframes overlay-fade-in {
@@ -44,6 +63,49 @@ body {
 
 .animate-overlay-pop {
   animation: overlay-pop-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* FullPageLoader delayed={true}: invisible for the first 150ms so waits
+   that resolve almost instantly don't flash a spinner. */
+.animate-loader-delayed {
+  animation: overlay-fade-in 0.18s ease-out 0.15s both;
+}
+
+/* NavigationFeedback's top bar: jumps ahead quickly, then creeps toward
+   (never reaching) the end until the new page arrives. */
+@keyframes nav-progress {
+  0% {
+    width: 0%;
+  }
+  8% {
+    width: 35%;
+  }
+  100% {
+    width: 92%;
+  }
+}
+.animate-nav-progress {
+  animation: nav-progress 10s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+}
+
+/* Opening a saved resume by its link (/?resumeId=…) on a full page load:
+   the editor's HTML is static and holds sample data, so it would show
+   someone else's resume until JavaScript loads and fetches theirs. A tiny
+   inline script in the root layout sets data-resume-boot on <html> before
+   the first paint, which reveals this cover; CloudResumeLoader removes it
+   once React's own loading screen has taken over. */
+.resume-boot-loader {
+  display: none;
+}
+html[data-resume-boot] .resume-boot-loader {
+  display: flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nav-progress {
+    animation: none;
+    width: 60%;
+  }
 }
 
 @media print {

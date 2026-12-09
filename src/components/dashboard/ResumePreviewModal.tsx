@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/components/nav/useNavigate";
 import { Loader2, X } from "lucide-react";
 import { getResume, createResume } from "@/lib/cloud/resumeApi";
 import { ResumePreview } from "@/components/preview/ResumePreview";
@@ -18,7 +18,7 @@ export function ResumePreviewModal({
   const [loading, setLoading] = useState(true);
   const [duplicating, setDuplicating] = useState(false);
   const [navigating, setNavigating] = useState(false);
-  const router = useRouter();
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
@@ -42,7 +42,7 @@ export function ResumePreviewModal({
 
   function handleEdit() {
     setNavigating(true);
-    router.push(`/?resumeId=${resumeId}`);
+    navigate(`/?resumeId=${resumeId}`);
   }
 
   async function handleDuplicateAndEdit() {
@@ -56,8 +56,9 @@ export function ResumePreviewModal({
         headingOverrides: row.heading_overrides,
         data: row.data,
       });
-      router.push(`/?resumeId=${copy.id}`);
-    } finally {
+      // Stays "Duplicating…" until the editor takes over (no reset on success).
+      navigate(`/?resumeId=${copy.id}`, { label: "Opening your copy…" });
+    } catch {
       setDuplicating(false);
     }
   }
