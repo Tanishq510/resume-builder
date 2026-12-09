@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@/components/nav/useNavigate";
-import { Loader2, RefreshCw } from "lucide-react";
+import { ChevronRight, CloudUpload, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
 import { useResumeStore } from "@/store/resumeStore";
@@ -19,7 +19,14 @@ const RETURN_TO_KEY = "postAuthReturnTo";
 // (CloudImportPrompt, shown once right after signing in some other way) —
 // neither answers "I'm drafting anonymously for the first time, how do I
 // save this specific resume?"
-export function SyncButton() {
+export function SyncButton({
+  variant = "button",
+  className = "",
+}: {
+  /** "button": the header button. "row": the Write tab's next-step row. */
+  variant?: "button" | "row";
+  className?: string;
+}) {
   const { user, loading } = useAuth();
   const activeResumeId = useResumeStore((s) => s.activeResumeId);
   const navigate = useNavigate();
@@ -86,6 +93,36 @@ export function SyncButton() {
 
   if (activeResumeId) return null;
 
+  if (variant === "row") {
+    return (
+      <>
+        {redirecting && <AuthTransitionOverlay message="Redirecting to Google…" />}
+        <button
+          type="button"
+          onClick={handleClick}
+          disabled={saving}
+          className={`flex min-h-11 w-full items-center gap-3 rounded-xl border border-rule bg-white px-4 py-2.5 text-left hover:border-slate-300 disabled:opacity-60 ${className}`}
+        >
+          <span className="text-[13px] text-graphite">Next</span>
+          <span className="min-w-0 flex-1 text-sm font-semibold text-ink">
+            <span className="marker">
+              {saving
+                ? "Saving to your account…"
+                : user
+                  ? "Save this resume to your account"
+                  : "Save to your account and see your score"}
+            </span>
+          </span>
+          {saving ? (
+            <Loader2 size={16} className="shrink-0 animate-spin text-graphite" aria-hidden />
+          ) : (
+            <ChevronRight size={16} className="shrink-0 text-graphite" aria-hidden />
+          )}
+        </button>
+      </>
+    );
+  }
+
   return (
     <>
       {redirecting && <AuthTransitionOverlay message="Redirecting to Google…" />}
@@ -95,17 +132,17 @@ export function SyncButton() {
         disabled={saving}
         title={
           user
-            ? "Sync this resume to your account"
-            : "Sign in with Google to sync this resume to your account"
+            ? "Save this resume to your account"
+            : "Sign in with Google to save this resume to your account"
         }
-        className="flex items-center gap-2 rounded-md border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        className={`flex h-11 items-center gap-2 rounded-lg border border-rule bg-white px-3.5 text-sm font-semibold text-ink hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       >
         {saving ? (
-          <Loader2 size={15} className="animate-spin" />
+          <Loader2 size={15} className="animate-spin" aria-hidden />
         ) : (
-          <RefreshCw size={15} />
+          <CloudUpload size={16} aria-hidden />
         )}
-        {saving ? "Syncing…" : "Sync"}
+        {saving ? "Saving…" : "Save to account"}
       </button>
     </>
   );

@@ -8,14 +8,33 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-brand), Arial, Helvetica, sans-serif;
   --font-mono: var(--font-geist-mono);
+}
+
+/* Editor palette: ink on a cool desk, and one highlighter that marks the
+   single next thing to do (active tab, next step, the fix to make). */
+@theme {
+  --color-ink: #17213a;
+  --color-ink-soft: #3b4a6b;
+  --color-desk: #eef1f5;
+  --color-rule: #dce1e9;
+  --color-graphite: #5a6478;
+  --color-marker: #f5e15a;
+  --color-marker-soft: #fdf7cf;
+  --color-marker-ink: #6b5a00;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-brand), Arial, Helvetica, sans-serif;
+}
+
+/* A highlighter stroke behind text: the bottom half of the line only. */
+.marker {
+  background-image: linear-gradient(transparent 52%, var(--color-marker) 52%, var(--color-marker) 94%, transparent 94%);
+  padding-inline: 0.15em;
 }
 
 @keyframes overlay-fade-in {

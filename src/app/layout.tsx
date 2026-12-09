@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import Script from "next/script";
 import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
@@ -18,6 +18,13 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+// The app's own type (resume templates set their own fonts and aren't
+// affected). A sturdy grotesk that stays readable at small sizes on phones.
+const brandSans = Schibsted_Grotesk({
+  variable: "--font-brand",
   subsets: ["latin"],
 });
 
@@ -118,7 +125,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${brandSans.variable} h-full antialiased`}
       // The inline script below may add data-resume-boot before React
       // hydrates; that attribute is ours, not a real mismatch.
       suppressHydrationWarning

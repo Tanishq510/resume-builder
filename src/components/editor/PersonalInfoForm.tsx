@@ -15,7 +15,8 @@ export function PersonalInfoForm() {
   return (
     <SectionCard
       title="Personal details"
-      description="Contact info at the top of an ATS resume should be plain text — no headers, images, or tables."
+      sectionKey="personal"
+      description="Plain text only: ATS software skips headers, images and tables."
       tourId="personal-info"
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

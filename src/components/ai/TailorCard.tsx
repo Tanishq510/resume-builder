@@ -35,7 +35,7 @@ function TailorCardInner() {
   const disabledReason = isSamplePreview || !hasContent ? "Add your own experience first" : null;
 
   return (
-    <div className="mb-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-rule bg-white p-4">
       <div className="flex items-start gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white">
           <Sparkles size={15} aria-hidden />

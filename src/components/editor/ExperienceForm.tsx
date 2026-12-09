@@ -26,6 +26,7 @@ export function ExperienceForm({
   return (
     <SectionCard
       title="Work experience"
+      sectionKey="experience"
       titleContent={
         <EditableHeading
           section="experience"
@@ -33,7 +34,7 @@ export function ExperienceForm({
           className="text-sm font-semibold text-slate-900"
         />
       }
-      description="List roles in reverse-chronological order. Start bullets with strong action verbs and quantify results where possible."
+      description="Newest role first. Start bullets with a verb and add a number where you can."
       dragHandle={dragHandle}
       action={
         <button

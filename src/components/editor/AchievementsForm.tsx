@@ -18,6 +18,7 @@ export function AchievementsForm({
   return (
     <SectionCard
       title="Achievements"
+      sectionKey="achievements"
       titleContent={
         <EditableHeading
           section="achievements"
@@ -25,7 +26,7 @@ export function AchievementsForm({
           className="text-sm font-semibold text-slate-900"
         />
       }
-      description="Optional. Awards, honors, publications, or other notable accomplishments."
+      description="Optional. Awards, honours or publications."
       dragHandle={dragHandle}
     >
       {achievements.length === 0 && (

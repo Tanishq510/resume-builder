@@ -25,6 +25,7 @@ export function EducationForm({
   return (
     <SectionCard
       title="Education"
+      sectionKey="education"
       titleContent={
         <EditableHeading
           section="education"

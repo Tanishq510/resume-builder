@@ -25,6 +25,7 @@ export function CertificatesForm({
   return (
     <SectionCard
       title="Certificates"
+      sectionKey="certificates"
       titleContent={
         <EditableHeading
           section="certificates"
@@ -32,7 +33,7 @@ export function CertificatesForm({
           className="text-sm font-semibold text-slate-900"
         />
       }
-      description="Optional. Professional certifications or licenses relevant to the role."
+      description="Optional. Certifications or licenses that matter for the role."
       dragHandle={dragHandle}
       action={
         <button
