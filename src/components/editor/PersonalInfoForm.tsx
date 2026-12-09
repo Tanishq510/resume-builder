@@ -22,6 +22,7 @@ export function PersonalInfoForm() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Full name">
           <TextInput
+            data-field="personal.fullName"
             value={personalInfo.fullName}
             onChange={(e) => updatePersonalInfo({ fullName: e.target.value })}
             placeholder="Jordan Lee"
@@ -29,6 +30,7 @@ export function PersonalInfoForm() {
         </Field>
         <Field label="Job title">
           <TextInput
+            data-field="personal.jobTitle"
             value={personalInfo.jobTitle}
             onChange={(e) => updatePersonalInfo({ jobTitle: e.target.value })}
             placeholder="Software Engineer"
@@ -37,6 +39,7 @@ export function PersonalInfoForm() {
         <Field label="Email">
           <TextInput
             type="email"
+            data-field="personal.email"
             value={personalInfo.email}
             onChange={(e) => updatePersonalInfo({ email: e.target.value })}
             placeholder="jordan.lee@email.com"
@@ -44,6 +47,7 @@ export function PersonalInfoForm() {
         </Field>
         <Field label="Phone">
           <TextInput
+            data-field="personal.phone"
             value={personalInfo.phone}
             onChange={(e) => updatePersonalInfo({ phone: e.target.value })}
             placeholder="(555) 123-4567"
@@ -51,6 +55,7 @@ export function PersonalInfoForm() {
         </Field>
         <Field label="Location">
           <TextInput
+            data-field="personal.location"
             value={personalInfo.location}
             onChange={(e) => updatePersonalInfo({ location: e.target.value })}
             placeholder="Austin, TX"
@@ -58,6 +63,7 @@ export function PersonalInfoForm() {
         </Field>
         <Field label="LinkedIn">
           <TextInput
+            data-field="personal.linkedin"
             value={personalInfo.linkedin}
             onChange={(e) => updatePersonalInfo({ linkedin: e.target.value })}
             placeholder="linkedin.com/in/jordanlee"
@@ -65,6 +71,7 @@ export function PersonalInfoForm() {
         </Field>
         <Field label="Website / Portfolio">
           <TextInput
+            data-field="personal.website"
             value={personalInfo.website}
             onChange={(e) => updatePersonalInfo({ website: e.target.value })}
             placeholder="jordanlee.dev"
@@ -87,6 +94,7 @@ export function PersonalInfoForm() {
         </div>
         <TextArea
           rows={3}
+          data-field="personal.summary"
           value={personalInfo.summary}
           onChange={(e) => updatePersonalInfo({ summary: e.target.value })}
           placeholder="2-3 sentences summarizing your experience, key skills, and what you bring to the role."

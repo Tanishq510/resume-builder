@@ -75,6 +75,7 @@ export function ProjectsForm({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Project name">
                 <TextInput
+                  data-field={`projects.${project.id}.name`}
                   value={project.name}
                   onChange={(e) =>
                     updateProject(project.id, { name: e.target.value })
@@ -84,6 +85,7 @@ export function ProjectsForm({
               </Field>
               <Field label="Link (optional)">
                 <TextInput
+                  data-field={`projects.${project.id}.link`}
                   value={project.link}
                   onChange={(e) =>
                     updateProject(project.id, { link: e.target.value })
@@ -95,6 +97,7 @@ export function ProjectsForm({
             <div className="mt-3">
               <BulletListEditor
                 bullets={project.bullets}
+                fieldPrefix={`projects.${project.id}`}
                 onChange={(bullets) =>
                   updateProject(project.id, { bullets })
                 }

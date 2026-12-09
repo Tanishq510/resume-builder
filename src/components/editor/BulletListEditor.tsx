@@ -6,9 +6,13 @@ import { TextArea } from "@/components/ui/inputs";
 export function BulletListEditor({
   bullets,
   onChange,
+  fieldPrefix,
 }: {
   bullets: string[];
   onChange: (bullets: string[]) => void;
+  /** e.g. "experience.<id>": bullet i becomes "experience.<id>.bullet.<i>",
+   *  which is what the preview points at when the bullet is clicked. */
+  fieldPrefix?: string;
 }) {
   const updateBullet = (index: number, value: string) => {
     const next = [...bullets];
@@ -31,6 +35,7 @@ export function BulletListEditor({
         <div key={index} className="flex items-start gap-2">
           <TextArea
             rows={2}
+            data-field={fieldPrefix ? `${fieldPrefix}.bullet.${index}` : undefined}
             value={bullet}
             placeholder="Describe an achievement, starting with an action verb (e.g. Led, Built, Reduced)"
             onChange={(e) => updateBullet(index, e.target.value)}
