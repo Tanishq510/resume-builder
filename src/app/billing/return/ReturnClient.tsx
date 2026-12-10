@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { PLANS, type PaidPlanId, type PlanId } from "@/lib/billing/plans";
+import { BUILDER_PATH } from "@/lib/routes";
 
 type Status = { signedIn: boolean; plan: PlanId; accessUntil?: string | null; source?: string | null };
 type Phase = "waiting" | "active" | "failed" | "slow" | "signed_out";
@@ -91,7 +92,7 @@ export function ReturnClient({
               </p>
             )}
             <Link
-              href="/"
+              href={BUILDER_PATH}
               className="mt-6 inline-flex rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
             >
               Back to the builder

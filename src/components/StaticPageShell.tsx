@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FileText } from "lucide-react";
+import { BUILDER_PATH } from "@/lib/routes";
 
 export function StaticPageShell({
   title,
@@ -19,10 +20,10 @@ export function StaticPageShell({
             className="flex items-center gap-2 text-slate-900 hover:text-slate-700"
           >
             <FileText size={20} />
-            <span className="text-sm font-semibold">Free Resume Builder</span>
+            <span className="text-sm font-semibold">createfreeresume.com</span>
           </Link>
           <Link
-            href="/"
+            href={BUILDER_PATH}
             className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Back to builder

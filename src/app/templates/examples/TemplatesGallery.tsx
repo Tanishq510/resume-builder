@@ -29,6 +29,7 @@ import { ResumePreview } from "@/components/preview/ResumePreview";
 import { PhotoUploader } from "@/components/editor/PhotoUploader";
 import { useDialogs } from "@/components/ui/DialogProvider";
 import { trackEvent } from "@/lib/analytics";
+import { BUILDER_PATH, builderHref } from "@/lib/routes";
 
 type Filter = "all" | TemplateCategory;
 
@@ -300,7 +301,7 @@ export function TemplatesGallery() {
   // Keeps a photo uploaded here in sync when a cloud resume is open.
   useCloudAutosave();
 
-  const editorHref = activeResumeId ? `/?resumeId=${activeResumeId}` : "/";
+  const editorHref = builderHref(activeResumeId);
 
   async function handleUse(template: ResumeTemplate, mode: "content" | "style") {
     const state = useResumeStore.getState();
@@ -346,10 +347,10 @@ export function TemplatesGallery() {
       } catch {
         // Autosave in the editor will retry on the next edit.
       }
-      navigate(`/?resumeId=${state.activeResumeId}`, { label: "Applying the new look…" });
+      navigate(builderHref(state.activeResumeId), { label: "Applying the new look…" });
       return;
     }
-    navigate("/", { label: "Opening the editor with your template…" });
+    navigate(BUILDER_PATH, { label: "Opening the editor with your template…" });
   }
 
   const visibleCategories = templateCategories.filter(
@@ -374,7 +375,7 @@ export function TemplatesGallery() {
             className="flex items-center gap-2 text-slate-900 hover:text-slate-700"
           >
             <FileText size={20} />
-            <span className="text-sm font-semibold">Free Resume Builder</span>
+            <span className="text-sm font-semibold">createfreeresume.com</span>
           </Link>
           <Link
             href={editorHref}

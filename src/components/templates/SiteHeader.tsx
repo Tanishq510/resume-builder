@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FileText } from "lucide-react";
-import { useResumeStore } from "@/store/resumeStore";
 import { builderHref } from "@/lib/routes";
+import { useInProgressResume } from "@/components/landing/useInProgress";
 
 const NAV = [
   { href: "/templates", label: "Templates", match: (p: string) => p.startsWith("/templates") },
@@ -14,7 +14,7 @@ const NAV = [
 /** Header for the public pages (templates, landing). The builder has its own. */
 export function SiteHeader() {
   const pathname = usePathname() ?? "";
-  const resumeId = useResumeStore((s) => s.activeResumeId);
+  const draft = useInProgressResume();
 
   return (
     <header className="sticky top-0 z-30 border-b border-rule bg-white/90 backdrop-blur">
@@ -23,7 +23,7 @@ export function SiteHeader() {
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-white">
             <FileText size={17} aria-hidden />
           </span>
-          <span className="text-[15px] font-bold tracking-tight">Free Resume Builder</span>
+          <span className="text-[14px] font-bold tracking-tight sm:text-[15px]">createfreeresume.com</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -48,10 +48,11 @@ export function SiteHeader() {
         </nav>
 
         <Link
-          href={builderHref(resumeId)}
-          className="ml-auto rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white transition-transform hover:-translate-y-px hover:bg-ink-soft active:translate-y-0"
+          href={builderHref(draft?.resumeId)}
+          className="ml-auto whitespace-nowrap rounded-lg bg-ink px-3.5 py-2 text-sm font-semibold text-white transition-transform hover:-translate-y-px hover:bg-ink-soft active:translate-y-0 sm:px-4"
         >
-          Open the builder
+          <span className="sm:hidden">{draft ? "Continue" : "Open builder"}</span>
+          <span className="hidden sm:inline">{draft ? "Continue your resume" : "Open the builder"}</span>
         </Link>
       </div>
     </header>

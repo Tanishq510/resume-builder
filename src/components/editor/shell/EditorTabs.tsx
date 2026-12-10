@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Eye, LayoutGrid, PenLine, TrendingUp } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -65,18 +65,6 @@ export function DesktopTabs() {
 export function MobileTabBar() {
   const tab = useEditorUi((s) => s.tab);
   const badge = useScoreBadge();
-  // Only while the editor is on screen: once you scroll down to the article
-  // and footer below it, the bar steps aside instead of covering them.
-  const [editorVisible, setEditorVisible] = useState(true);
-  useEffect(() => {
-    const main = document.getElementById("editor-main");
-    if (!main) return;
-    const observer = new IntersectionObserver(([entry]) => setEditorVisible(entry.isIntersecting), {
-      rootMargin: "0px 0px -64px 0px",
-    });
-    observer.observe(main);
-    return () => observer.disconnect();
-  }, []);
   const items: { id: EditorTab; label: string; Icon: typeof PenLine }[] = [
     { id: "write", label: "Write", Icon: PenLine },
     { id: "design", label: "Design", Icon: LayoutGrid },
@@ -87,10 +75,7 @@ export function MobileTabBar() {
     <nav
       aria-label="Editor"
       data-tour="editor-tabs"
-      aria-hidden={editorVisible ? undefined : true}
-      className={`fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-rule bg-white pb-[env(safe-area-inset-bottom)] transition-transform duration-200 lg:hidden ${
-        editorVisible ? "" : "pointer-events-none translate-y-full"
-      }`}
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-rule bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {items.map(({ id, label, Icon }) => {
         const on = id === tab;

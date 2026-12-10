@@ -23,11 +23,11 @@ export const sampleResume: ResumeData = {
   personalInfo: {
     fullName: "Jordan Lee",
     jobTitle: "Software Engineer",
-    email: "jordan.lee@email.com",
-    phone: "(555) 123-4567",
+    email: "jordan.xxx@example.com",
+    phone: "+1 902 9xx xxxx",
     location: "Austin, TX",
-    linkedin: "linkedin.com/in/jordanlee",
-    website: "jordanlee.dev",
+    linkedin: "linkedin.com/in/jordanxxxx",
+    website: "jordanxxxx.dev",
     summary:
       "Software engineer with 8+ years building and scaling web applications across fintech and e-commerce. Skilled in TypeScript, React, Node.js, and distributed systems, with a track record of leading teams, shipping high-impact features, and cutting infrastructure costs.",
   },
@@ -120,7 +120,7 @@ export const sampleResume: ResumeData = {
     {
       id: "proj-1",
       name: "Task Flow",
-      link: "github.com/jordanlee/taskflow",
+      link: "github.com/jordanxxxx/taskflow",
       bullets: [
         "Open-source task manager built with Next.js and Postgres, 500+ GitHub stars",
         "Added real-time collaboration with WebSockets, supporting 50+ concurrent users per board",
@@ -129,7 +129,7 @@ export const sampleResume: ResumeData = {
     {
       id: "proj-2",
       name: "DevMetrics",
-      link: "github.com/jordanlee/devmetrics",
+      link: "github.com/jordanxxxx/devmetrics",
       bullets: [
         "CLI tool that aggregates GitHub and CI data into a weekly engineering health report",
         "Adopted by 4 teams internally to track deployment frequency and lead time for changes",
@@ -142,7 +142,7 @@ export const sampleResume: ResumeData = {
       name: "AWS Certified Solutions Architect – Associate",
       issuer: "Amazon Web Services",
       date: "2023",
-      link: "credly.com/badges/jordanlee-aws-csa",
+      link: "credly.com/badges/xxxx",
     },
     {
       id: "cert-2",

@@ -94,11 +94,11 @@ export const resumeTemplates: ResumeTemplate[] = [
       personalInfo: {
         fullName: "Ananya Sharma",
         jobTitle: "Software Engineer (Fresher)",
-        email: "ananya.sharma@email.com",
-        phone: "+91 98765 43210",
+        email: "ananya.xxx@example.com",
+        phone: "+91 9029xxxxxx",
         location: "Pune, India",
-        linkedin: "linkedin.com/in/ananyasharma",
-        website: "github.com/ananyasharma",
+        linkedin: "linkedin.com/in/ananyaxxxx",
+        website: "github.com/ananyaxxxx",
         summary:
           "Computer Science graduate with hands-on experience building full-stack web apps in React and Node.js. Looking to join an engineering team as a Software Engineer where I can ship production code, learn from senior engineers and grow into backend systems.",
       },
@@ -128,7 +128,7 @@ export const resumeTemplates: ResumeTemplate[] = [
         {
           id: "p1",
           name: "CampusCart — student marketplace",
-          link: "github.com/ananyasharma/campuscart",
+          link: "github.com/ananyaxxxx/campuscart",
           bullets: [
             "Built a buy/sell platform for college students with React, Node.js, Express and MongoDB; 600+ registered users in the first semester",
             "Implemented JWT auth, image uploads to Cloudinary and real-time chat with Socket.io",
@@ -137,7 +137,7 @@ export const resumeTemplates: ResumeTemplate[] = [
         {
           id: "p2",
           name: "Attendance via Face Recognition",
-          link: "github.com/ananyasharma/face-attend",
+          link: "github.com/ananyaxxxx/face-attend",
           bullets: [
             "Python + OpenCV system that marks classroom attendance from a single photo with 94% accuracy on a 60-student dataset",
           ],
@@ -206,10 +206,10 @@ export const resumeTemplates: ResumeTemplate[] = [
       personalInfo: {
         fullName: "Rohan Verma",
         jobTitle: "Graduate Engineer Trainee — Mechanical",
-        email: "rohan.verma@email.com",
-        phone: "+91 91234 56789",
+        email: "rohan.xxx@example.com",
+        phone: "+91 9029xxxxxx",
         location: "Chennai, India",
-        linkedin: "linkedin.com/in/rohanverma",
+        linkedin: "linkedin.com/in/rohanxxxx",
         website: "",
         summary:
           "Mechanical Engineering graduate with plant training in production and quality. Seeking a Graduate Engineer Trainee role in manufacturing where I can apply CAD, lean and quality tools to improve shop-floor efficiency.",
@@ -327,10 +327,10 @@ export const resumeTemplates: ResumeTemplate[] = [
       personalInfo: {
         fullName: "Priya Nair",
         jobTitle: "Management Trainee — Marketing",
-        email: "priya.nair@email.com",
-        phone: "+91 99887 66554",
+        email: "priya.xxx@example.com",
+        phone: "+91 9029xxxxxx",
         location: "Bengaluru, India",
-        linkedin: "linkedin.com/in/priyanair",
+        linkedin: "linkedin.com/in/priyaxxxx",
         website: "",
         summary:
           "MBA (Marketing) graduate with internship experience in brand management and digital campaigns. Seeking a Management Trainee role where I can turn consumer insight into measurable growth.",
@@ -428,11 +428,11 @@ export const resumeTemplates: ResumeTemplate[] = [
       personalInfo: {
         fullName: "Arjun Mehta",
         jobTitle: "Data Analyst",
-        email: "arjun.mehta@email.com",
-        phone: "+91 90000 12345",
+        email: "arjun.xxx@example.com",
+        phone: "+91 9029xxxxxx",
         location: "Hyderabad, India",
-        linkedin: "linkedin.com/in/arjunmehta",
-        website: "arjunmehta.github.io",
+        linkedin: "linkedin.com/in/arjunxxxx",
+        website: "arjunxxxx.github.io",
         summary:
           "M.Sc. Statistics graduate with research in time-series forecasting. Seeking a Data Analyst role to apply statistical modelling and Python to real business decisions.",
       },
@@ -471,7 +471,7 @@ export const resumeTemplates: ResumeTemplate[] = [
         {
           id: "p2",
           name: "Customer churn dashboard",
-          link: "github.com/arjunmehta/churn",
+          link: "github.com/arjunxxxx/churn",
           bullets: [
             "Logistic-regression churn model and Power BI dashboard on a 50k-row telecom dataset (AUC 0.86)",
           ],
@@ -561,10 +561,10 @@ export const resumeTemplates: ResumeTemplate[] = [
       personalInfo: {
         fullName: "Vikram Rao",
         jobTitle: "Director of Sales — Enterprise SaaS",
-        email: "vikram.rao@email.com",
-        phone: "+91 98111 22334",
+        email: "vikram.xxx@example.com",
+        phone: "+91 9029xxxxxx",
         location: "Mumbai, India",
-        linkedin: "linkedin.com/in/vikramrao",
+        linkedin: "linkedin.com/in/vikramxxxx",
         website: "",
         summary:
           "Sales leader with 15 years building and scaling B2B revenue teams across India and APAC. Grew ARR from INR 40 Cr to INR 180 Cr in four years, built three regional teams from scratch and consistently delivered 110%+ of plan.",
@@ -680,10 +680,10 @@ export const resumeTemplates: ResumeTemplate[] = [
       personalInfo: {
         fullName: "Meera Iyer",
         jobTitle: "Finance Manager, Chartered Accountant",
-        email: "meera.iyer@email.com",
-        phone: "+91 98450 11223",
+        email: "meera.xxx@example.com",
+        phone: "+91 9029xxxxxx",
         location: "Bengaluru, India",
-        linkedin: "linkedin.com/in/meeraiyer",
+        linkedin: "linkedin.com/in/meeraxxxx",
         website: "",
         summary:
           "Chartered Accountant with 8 years in financial planning, statutory audit and controllership. Led month-end close for a INR 1,200 Cr business and automated reporting that saved 60+ hours a month.",
@@ -778,11 +778,11 @@ export const resumeTemplates: ResumeTemplate[] = [
       personalInfo: {
         fullName: "Sameer Khan",
         jobTitle: "Senior Product Manager",
-        email: "sameer.khan@email.com",
-        phone: "+91 97654 32100",
+        email: "sameer.xxx@example.com",
+        phone: "+91 9029xxxxxx",
         location: "Gurugram, India",
-        linkedin: "linkedin.com/in/sameerkhan",
-        website: "sameerkhan.in",
+        linkedin: "linkedin.com/in/sameerxxxx",
+        website: "sameerxxxx.in",
         summary:
           "Product manager with 9 years across fintech and consumer apps. Shipped products used by 20M+ people, with a focus on growth experiments, payments and data-informed roadmaps.",
       },
@@ -893,11 +893,11 @@ export const resumeTemplates: ResumeTemplate[] = [
       personalInfo: {
         fullName: "Neha Kapoor",
         jobTitle: "Senior UX Designer",
-        email: "neha.kapoor@email.com",
-        phone: "+91 98200 55667",
+        email: "neha.xxx@example.com",
+        phone: "+91 9029xxxxxx",
         location: "Mumbai, India",
-        linkedin: "linkedin.com/in/nehakapoor",
-        website: "nehakapoor.design",
+        linkedin: "linkedin.com/in/nehaxxxx",
+        website: "nehaxxxx.design",
         summary:
           "Product designer with 7 years crafting mobile and web experiences for fintech and e-commerce. I pair research with rapid prototyping to ship designs that move metrics.",
       },
@@ -933,13 +933,13 @@ export const resumeTemplates: ResumeTemplate[] = [
         {
           id: "p1",
           name: "CRED design system",
-          link: "nehakapoor.design/ds",
+          link: "nehaxxxx.design/ds",
           bullets: ["120+ components in Figma with tokens synced to React Native"],
         },
         {
           id: "p2",
           name: "Myntra fit-finder case study",
-          link: "nehakapoor.design/fit",
+          link: "nehaxxxx.design/fit",
           bullets: ["End-to-end case study: research, concept testing and launch metrics"],
         },
       ],

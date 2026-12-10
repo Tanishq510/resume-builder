@@ -6,6 +6,7 @@ import { Loader2, X } from "lucide-react";
 import { getResume, createResume } from "@/lib/cloud/resumeApi";
 import { ResumePreview } from "@/components/preview/ResumePreview";
 import type { CloudResumeRow } from "@/store/resumeStore";
+import { builderHref } from "@/lib/routes";
 
 export function ResumePreviewModal({
   resumeId,
@@ -42,7 +43,7 @@ export function ResumePreviewModal({
 
   function handleEdit() {
     setNavigating(true);
-    navigate(`/?resumeId=${resumeId}`);
+    navigate(builderHref(resumeId));
   }
 
   async function handleDuplicateAndEdit() {
@@ -57,7 +58,7 @@ export function ResumePreviewModal({
         data: row.data,
       });
       // Stays "Duplicating…" until the editor takes over (no reset on success).
-      navigate(`/?resumeId=${copy.id}`, { label: "Opening your copy…" });
+      navigate(builderHref(copy.id), { label: "Opening your copy…" });
     } catch {
       setDuplicating(false);
     }
