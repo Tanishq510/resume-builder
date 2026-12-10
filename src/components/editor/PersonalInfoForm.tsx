@@ -42,7 +42,7 @@ export function PersonalInfoForm() {
             data-field="personal.email"
             value={personalInfo.email}
             onChange={(e) => updatePersonalInfo({ email: e.target.value })}
-            placeholder="jordan.lee@email.com"
+            placeholder="jordan.xxx@example.com"
           />
         </Field>
         <Field label="Phone">
@@ -50,7 +50,7 @@ export function PersonalInfoForm() {
             data-field="personal.phone"
             value={personalInfo.phone}
             onChange={(e) => updatePersonalInfo({ phone: e.target.value })}
-            placeholder="(555) 123-4567"
+            placeholder="+1 902 9xx xxxx"
           />
         </Field>
         <Field label="Location">
@@ -66,7 +66,7 @@ export function PersonalInfoForm() {
             data-field="personal.linkedin"
             value={personalInfo.linkedin}
             onChange={(e) => updatePersonalInfo({ linkedin: e.target.value })}
-            placeholder="linkedin.com/in/jordanlee"
+            placeholder="linkedin.com/in/jordanxxxx"
           />
         </Field>
         <Field label="Website / Portfolio">
@@ -74,7 +74,7 @@ export function PersonalInfoForm() {
             data-field="personal.website"
             value={personalInfo.website}
             onChange={(e) => updatePersonalInfo({ website: e.target.value })}
-            placeholder="jordanlee.dev"
+            placeholder="jordanxxxx.dev"
           />
         </Field>
       </div>

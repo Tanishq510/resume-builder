@@ -23,7 +23,7 @@ export const faqItems: FaqItem[] = [
   {
     question: "What is the best layout for a resume?",
     answer:
-      "For most applications — especially anywhere your resume might pass through an ATS — a single-column layout with standard section headings (Experience, Education, Skills) is the safest choice. Avoid multi-column layouts, tables, text boxes, graphics, or icons; they can look great to a human but often get scrambled or dropped by parsing software. Every template in this tool — modern, classic, minimal, and compact — follows that single-column, ATS-safe structure; they only differ in typography and spacing, not layout risk.",
+      "For most applications — especially anywhere your resume might pass through an ATS — a single-column layout with standard section headings (Experience, Education, Skills) is the safest choice. Avoid multi-column layouts, tables, text boxes, graphics, or icons; they can look great to a human but often get scrambled or dropped by parsing software. All 17 templates in this tool follow that single-column, ATS-safe structure; they differ in type, colour and spacing, not in layout risk.",
   },
   {
     question: "What is the difference between a CV and a resume?",

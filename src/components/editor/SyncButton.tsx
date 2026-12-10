@@ -8,6 +8,7 @@ import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
 import { useResumeStore } from "@/store/resumeStore";
 import { createClient } from "@/lib/supabase/client";
 import { saveDraftToCloud } from "@/lib/cloud/saveDraftToCloud";
+import { builderHref } from "@/lib/routes";
 
 const PENDING_FLAG_KEY = "pendingCloudSave";
 const RETURN_TO_KEY = "postAuthReturnTo";
@@ -39,7 +40,7 @@ export function SyncButton({
     try {
       const row = await saveDraftToCloud();
       // "Syncing…" stays until the synced copy opens (no reset on success).
-      navigate(`/?resumeId=${row.id}`, { label: "Opening your synced resume…" });
+      navigate(builderHref(row.id), { label: "Opening your synced resume…" });
     } catch {
       if (retriesLeft > 0) {
         // Right after the sign-in redirect the session can take a moment to

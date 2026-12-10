@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FileText } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { UserMenu } from "@/components/auth/UserMenu";
@@ -19,7 +20,7 @@ const CLOUD_STATUS: Record<string, { label: string; dot: string }> = {
  * then Download, More and your account. Phones get the same row with
  * shorter labels.
  *
- * The page's <h1> ("Free Resume Builder") stays visible for anyone not
+ * The page's <h1> (the site name, linking home) stays visible for anyone not
  * editing a saved resume, which includes search engines.
  */
 export function EditorHeader() {
@@ -40,11 +41,13 @@ export function EditorHeader() {
         <FileText size={22} className="hidden shrink-0 text-ink sm:block" aria-hidden />
         <div className="min-w-0 flex-1 lg:flex lg:items-center lg:gap-4">
           <h1
-            className={`truncate text-[15px] font-bold text-ink lg:text-base ${
+            className={`truncate text-[14px] font-bold tracking-tight text-ink min-[400px]:text-[15px] lg:text-base ${
               activeResumeId ? "hidden lg:block" : ""
             }`}
           >
-            Free Resume Builder
+            <Link href="/" className="hover:underline hover:decoration-marker hover:decoration-[3px] hover:underline-offset-4">
+              createfreeresume.com
+            </Link>
           </h1>
           {activeResumeId && <div className="hidden h-7 w-px shrink-0 bg-rule lg:block" aria-hidden />}
           <div className="min-w-0">
