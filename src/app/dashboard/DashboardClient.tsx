@@ -24,6 +24,7 @@ import { defaultTemplateId, templateOptions, type TemplateId } from "@/lib/templ
 import { UserMenu } from "@/components/auth/UserMenu";
 import { ResumePreviewModal } from "@/components/dashboard/ResumePreviewModal";
 import { useDialogs } from "@/components/ui/DialogProvider";
+import { BUILDER_PATH, builderHref } from "@/lib/routes";
 
 // Full, literal class strings — Tailwind's scanner only picks up complete
 // class names it can find as-is in the source, so these can't be built by
@@ -36,6 +37,17 @@ const TEMPLATE_BADGE: Record<TemplateId, { bg: string; icon: string }> = {
   compact: { bg: "bg-emerald-100", icon: "text-emerald-600" },
   executive: { bg: "bg-sky-100", icon: "text-sky-700" },
   graduate: { bg: "bg-blue-100", icon: "text-blue-600" },
+  professional: { bg: "bg-sky-100", icon: "text-sky-800" },
+  traditional: { bg: "bg-stone-200", icon: "text-stone-700" },
+  chronological: { bg: "bg-green-100", icon: "text-green-700" },
+  technical: { bg: "bg-teal-100", icon: "text-teal-700" },
+  centered: { bg: "bg-violet-100", icon: "text-violet-600" },
+  banner: { bg: "bg-slate-800", icon: "text-white" },
+  monochrome: { bg: "bg-neutral-200", icon: "text-black" },
+  universal: { bg: "bg-slate-100", icon: "text-slate-500" },
+  simple: { bg: "bg-lime-100", icon: "text-lime-700" },
+  clean: { bg: "bg-rose-100", icon: "text-rose-600" },
+  spacious: { bg: "bg-cyan-100", icon: "text-cyan-700" },
 };
 
 const TEMPLATE_NAME: Record<TemplateId, string> = Object.fromEntries(
@@ -157,7 +169,7 @@ export function DashboardClient({
       });
       // Not reset on success: the button stays on "Creating…" (and the
       // navigation loader takes over) until the editor replaces this page.
-      navigate(`/?resumeId=${row.id}`, { label: "Opening your new resume…" });
+      navigate(builderHref(row.id), { label: "Opening your new resume…" });
     } catch {
       setCreating(false);
     }
@@ -219,7 +231,7 @@ export function DashboardClient({
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
-              href="/"
+              href={BUILDER_PATH}
               title="Back to editor"
               className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600"
             >
@@ -262,7 +274,7 @@ export function DashboardClient({
             </h2>
             <p className="mt-1.5 max-w-sm text-sm text-slate-500">
               Create your first resume, or go back to{" "}
-              <Link href="/" className="underline underline-offset-2">
+              <Link href={BUILDER_PATH} className="underline underline-offset-2">
                 the editor
               </Link>{" "}
               and save your current draft from there.

@@ -29,6 +29,7 @@ import { ResumePreview } from "@/components/preview/ResumePreview";
 import { PhotoUploader } from "@/components/editor/PhotoUploader";
 import { useDialogs } from "@/components/ui/DialogProvider";
 import { trackEvent } from "@/lib/analytics";
+import { BUILDER_PATH, builderHref } from "@/lib/routes";
 
 type Filter = "all" | TemplateCategory;
 
@@ -300,7 +301,7 @@ export function TemplatesGallery() {
   // Keeps a photo uploaded here in sync when a cloud resume is open.
   useCloudAutosave();
 
-  const editorHref = activeResumeId ? `/?resumeId=${activeResumeId}` : "/";
+  const editorHref = builderHref(activeResumeId);
 
   async function handleUse(template: ResumeTemplate, mode: "content" | "style") {
     const state = useResumeStore.getState();
@@ -346,10 +347,10 @@ export function TemplatesGallery() {
       } catch {
         // Autosave in the editor will retry on the next edit.
       }
-      navigate(`/?resumeId=${state.activeResumeId}`, { label: "Applying the new look…" });
+      navigate(builderHref(state.activeResumeId), { label: "Applying the new look…" });
       return;
     }
-    navigate("/", { label: "Opening the editor with your template…" });
+    navigate(BUILDER_PATH, { label: "Opening the editor with your template…" });
   }
 
   const visibleCategories = templateCategories.filter(
@@ -374,7 +375,7 @@ export function TemplatesGallery() {
             className="flex items-center gap-2 text-slate-900 hover:text-slate-700"
           >
             <FileText size={20} />
-            <span className="text-sm font-semibold">Free Resume Builder</span>
+            <span className="text-sm font-semibold">createfreeresume.com</span>
           </Link>
           <Link
             href={editorHref}
@@ -389,12 +390,17 @@ export function TemplatesGallery() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Resume templates
+              Sample resumes
             </h1>
             <p className="mt-3 text-slate-600">
-              Pick a template made for where you are in your career. Every one is
-              single-column and ATS-friendly, comes with realistic sample content
-              you can overwrite, and downloads as a clean PDF.
+              Start from a filled-in example made for where you are in your career.
+              Every one is single-column and ATS-friendly, comes with realistic
+              content you can overwrite, and downloads as a clean PDF. Looking for
+              an empty layout instead?{" "}
+              <Link href="/templates" className="font-medium text-slate-900 underline underline-offset-4">
+                Browse all templates
+              </Link>
+              .
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:w-[420px]">

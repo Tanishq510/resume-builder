@@ -8,6 +8,7 @@ import { trackEvent } from "@/lib/analytics";
 import { FullPageLoader } from "@/components/ui/FullPageLoader";
 import { FAIR_USE, PLANS, type PaidPlanId, type PlanId } from "@/lib/billing/plans";
 import type { CurrentPlan } from "@/lib/billing/currentPlan";
+import { BUILDER_PATH } from "@/lib/routes";
 
 const FEATURES: Record<PlanId, string[]> = {
   free: [
@@ -141,10 +142,10 @@ export function PricingClient({
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2 text-slate-900 hover:text-slate-700">
             <FileText size={20} />
-            <span className="text-sm font-semibold">Free Resume Builder</span>
+            <span className="text-sm font-semibold">createfreeresume.com</span>
           </Link>
           <Link
-            href="/"
+            href={BUILDER_PATH}
             className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Back to builder
@@ -263,7 +264,7 @@ function PlanAction({
 
   if (id === "free") {
     return (
-      <Link href="/" className={`${base} border border-slate-300 text-slate-700 hover:bg-slate-50`}>
+      <Link href={BUILDER_PATH} className={`${base} border border-slate-300 text-slate-700 hover:bg-slate-50`}>
         Start building
       </Link>
     );

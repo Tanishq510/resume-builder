@@ -137,7 +137,7 @@ export default function RootLayout({
           // sample content right away (see .resume-boot-loader).
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(location.pathname==="/"&&/[?&]resumeId=/.test(location.search))document.documentElement.setAttribute("data-resume-boot","")}catch(e){}',
+              'try{if(location.pathname==="/builder"&&/[?&]resumeId=/.test(location.search))document.documentElement.setAttribute("data-resume-boot","")}catch(e){}',
           }}
         />
       </head>

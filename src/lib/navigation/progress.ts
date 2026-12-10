@@ -61,8 +61,8 @@ function currentTarget(): string {
 /** Friendly wording for where someone is headed. */
 export function labelForTarget(target: string): string {
   const path = target.split("?")[0];
-  if (path === "/" && target.includes("resumeId=")) return "Opening your resume…";
-  if (path === "/") return "Opening the editor…";
+  if (path === "/builder" && target.includes("resumeId=")) return "Opening your resume…";
+  if (path === "/builder") return "Opening the builder…";
   if (path.startsWith("/dashboard")) return "Opening My Resumes…";
   if (path.startsWith("/pricing")) return "Opening plans…";
   if (path.startsWith("/templates")) return "Opening templates…";

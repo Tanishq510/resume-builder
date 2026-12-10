@@ -15,6 +15,7 @@ import {
   type TailorResponse,
   type TailorResult,
 } from "@/lib/ai/tailorShared";
+import { builderHref } from "@/lib/routes";
 
 type Phase = "input" | "working" | "review" | "saving";
 
@@ -131,7 +132,7 @@ export function TailorDialog({ onClose }: { onClose: () => void }) {
       });
       trackEvent("tailor_save", { applied });
       state.loadCloudResume(row);
-      navigate(`/?resumeId=${row.id}`, { replace: true, label: "Opening your tailored resume…" });
+      navigate(builderHref(row.id), { replace: true, label: "Opening your tailored resume…" });
       onClose();
     } catch {
       setError({ code: "save_failed" });

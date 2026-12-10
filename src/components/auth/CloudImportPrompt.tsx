@@ -9,6 +9,7 @@ import { useResumeStore } from "@/store/resumeStore";
 import { saveDraftToCloud } from "@/lib/cloud/saveDraftToCloud";
 import { listResumes } from "@/lib/cloud/resumeApi";
 import { isResumeNonEmpty } from "@/lib/resumeContent";
+import { builderHref } from "@/lib/routes";
 
 const PROMPTED_FLAG_KEY = "resume-builder:cloud-import-prompted";
 // Set by SyncButton before its sign-in redirect; it finishes that save itself.
@@ -110,7 +111,7 @@ export function CloudImportPrompt() {
         markPrompted();
         // Open the saved resume in the editor (also from /dashboard, whose
         // list was rendered before this save and wouldn't show it yet).
-        navigate(`/?resumeId=${row.id}`, {
+        navigate(builderHref(row.id), {
           replace: true,
           label: "Opening your resume…",
         });
@@ -130,7 +131,7 @@ export function CloudImportPrompt() {
       markPrompted();
       setOpen(false);
       setCovering("saving"); // same cover while the saved copy opens
-      navigate(`/?resumeId=${row.id}`, { label: "Opening your resume…" });
+      navigate(builderHref(row.id), { label: "Opening your resume…" });
       uncoverAfterNavigation(setCovering);
     } catch {
       setSaving(false);

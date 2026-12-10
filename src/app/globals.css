@@ -31,6 +31,15 @@ body {
   font-family: var(--font-brand), Arial, Helvetica, sans-serif;
 }
 
+/* Fonts the resume templates name directly, so the preview matches the PDF's
+   built-in Courier and Times rather than the app's own mono and serif. */
+.font-resume-mono {
+  font-family: "Courier New", Courier, monospace;
+}
+.font-resume-serif {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+
 /* A highlighter stroke behind text: the bottom half of the line only. */
 .marker {
   background-image: linear-gradient(transparent 52%, var(--color-marker) 52%, var(--color-marker) 94%, transparent 94%);
@@ -175,4 +184,55 @@ html[data-resume-boot] .resume-boot-loader {
 }
 .score-gated .score-gate-overlay {
   display: flex;
+}
+
+/* Landing page. One orchestrated entrance in the hero; after that, things
+   only move when the visitor does something (type, pick, hover, open). */
+@keyframes land-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes paper-drop {
+  from { opacity: 0; transform: translateY(40px) rotate(-3deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes paper-swap {
+  from { opacity: 0.35; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.land-rise { animation: land-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.paper-drop { animation: paper-drop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.paper-swap { animation: paper-swap 0.35s ease-out both; }
+.float-in { animation: float-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* The demo's name flash also sits on the dark Banner header. */
+.paper-swap .field-flash { color: var(--color-ink); }
+
+/* Steps that draw in one after another the first time they scroll into
+   view. Hidden only once the script has armed them, so they never vanish
+   without JavaScript. */
+.step-reveal[data-armed] > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.step-reveal[data-armed][data-shown] > * { opacity: 1; transform: none; }
+.step-reveal[data-shown] > *:nth-child(2) { transition-delay: 0.12s; }
+.step-reveal[data-shown] > *:nth-child(3) { transition-delay: 0.24s; }
+.step-reveal[data-shown] > *:nth-child(4) { transition-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .land-rise, .paper-drop, .paper-swap, .float-in { animation: none; }
+  .step-reveal[data-armed] > * { opacity: 1; transform: none; transition: none; }
+}
+
+/* Phones: the builder's bottom tab bar stays put, so give the footer room
+   under it rather than letting the bar cover its links. */
+@media (max-width: 1023px) {
+  body:has(#editor-main) footer {
+    padding-bottom: 88px;
+  }
 }

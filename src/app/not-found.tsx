@@ -12,9 +12,7 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-6 py-16">
       <div className="flex items-center gap-2 text-slate-400">
         <FileText size={18} />
-        <span className="text-xs font-semibold uppercase tracking-wide">
-          Free Resume Builder
-        </span>
+        <span className="text-sm font-semibold">createfreeresume.com</span>
       </div>
 
       <div className="mt-6 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
