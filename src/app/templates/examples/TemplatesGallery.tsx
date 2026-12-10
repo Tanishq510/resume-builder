@@ -389,12 +389,17 @@ export function TemplatesGallery() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Resume templates
+              Sample resumes
             </h1>
             <p className="mt-3 text-slate-600">
-              Pick a template made for where you are in your career. Every one is
-              single-column and ATS-friendly, comes with realistic sample content
-              you can overwrite, and downloads as a clean PDF.
+              Start from a filled-in example made for where you are in your career.
+              Every one is single-column and ATS-friendly, comes with realistic
+              content you can overwrite, and downloads as a clean PDF. Looking for
+              an empty layout instead?{" "}
+              <Link href="/templates" className="font-medium text-slate-900 underline underline-offset-4">
+                Browse all templates
+              </Link>
+              .
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:w-[420px]">
