@@ -36,6 +36,17 @@ const TEMPLATE_BADGE: Record<TemplateId, { bg: string; icon: string }> = {
   compact: { bg: "bg-emerald-100", icon: "text-emerald-600" },
   executive: { bg: "bg-sky-100", icon: "text-sky-700" },
   graduate: { bg: "bg-blue-100", icon: "text-blue-600" },
+  professional: { bg: "bg-sky-100", icon: "text-sky-800" },
+  traditional: { bg: "bg-stone-200", icon: "text-stone-700" },
+  chronological: { bg: "bg-green-100", icon: "text-green-700" },
+  technical: { bg: "bg-teal-100", icon: "text-teal-700" },
+  centered: { bg: "bg-violet-100", icon: "text-violet-600" },
+  banner: { bg: "bg-slate-800", icon: "text-white" },
+  monochrome: { bg: "bg-neutral-200", icon: "text-black" },
+  universal: { bg: "bg-slate-100", icon: "text-slate-500" },
+  simple: { bg: "bg-lime-100", icon: "text-lime-700" },
+  clean: { bg: "bg-rose-100", icon: "text-rose-600" },
+  spacious: { bg: "bg-cyan-100", icon: "text-cyan-700" },
 };
 
 const TEMPLATE_NAME: Record<TemplateId, string> = Object.fromEntries(

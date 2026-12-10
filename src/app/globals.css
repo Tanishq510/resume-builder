@@ -31,6 +31,15 @@ body {
   font-family: var(--font-brand), Arial, Helvetica, sans-serif;
 }
 
+/* Fonts the resume templates name directly, so the preview matches the PDF's
+   built-in Courier and Times rather than the app's own mono and serif. */
+.font-resume-mono {
+  font-family: "Courier New", Courier, monospace;
+}
+.font-resume-serif {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+
 /* A highlighter stroke behind text: the bottom half of the line only. */
 .marker {
   background-image: linear-gradient(transparent 52%, var(--color-marker) 52%, var(--color-marker) 94%, transparent 94%);

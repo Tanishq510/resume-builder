@@ -84,12 +84,20 @@ function TemplatePicker() {
           );
         })}
       </div>
-      <Link
-        href="/templates"
-        className="mt-3 inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline underline-offset-[3px]"
-      >
-        Browse templates with sample content
-      </Link>
+      <div className="mt-3 flex flex-wrap gap-x-5">
+        <Link
+          href="/templates"
+          className="inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline underline-offset-[3px]"
+        >
+          Compare all {templateOptions.length} templates
+        </Link>
+        <Link
+          href="/templates/examples"
+          className="inline-flex min-h-10 items-center text-[13px] font-semibold text-ink underline underline-offset-[3px]"
+        >
+          Start from a sample resume
+        </Link>
+      </div>
     </section>
   );
 }

@@ -8,6 +8,15 @@ import { HeadingKey, resolveHeadings } from "@/lib/sectionHeadings";
 
 function createStyles(v: PdfVariant) {
   const accent = v.accent;
+  const bleed = v.header.bleed
+    ? {
+        marginTop: -v.page.paddingVertical,
+        marginHorizontal: -v.page.paddingHorizontal,
+        paddingHorizontal: v.page.paddingHorizontal,
+        paddingTop: v.header.paddingTop ?? 24,
+      }
+    : {};
+  const t = v.sectionTitle;
   return StyleSheet.create({
     page: {
       paddingTop: v.page.paddingVertical,
@@ -21,8 +30,10 @@ function createStyles(v: PdfVariant) {
       marginBottom: v.header.marginBottom,
       paddingBottom: v.header.paddingBottom,
       borderBottomWidth: v.header.borderBottom ? v.header.borderWidth : 0,
-      borderBottomColor: accent ?? "#334155",
+      borderBottomColor: v.header.borderColor ?? accent ?? "#334155",
       alignItems: v.header.align,
+      ...(v.header.background ? { backgroundColor: v.header.background } : {}),
+      ...bleed,
     },
     headerWithPhoto: {
       flexDirection: "row",
@@ -51,34 +62,44 @@ function createStyles(v: PdfVariant) {
       fontFamily: v.name.fontFamily,
       letterSpacing: v.name.letterSpacing,
       textAlign: v.header.textAlign,
-      color: accent ?? "#1e293b",
+      textTransform: v.name.uppercase ? "uppercase" : "none",
+      color: v.header.textColor ?? accent ?? "#1e293b",
     },
     jobTitle: {
       fontSize: v.jobTitle.fontSize,
       fontFamily: v.jobTitle.fontFamily,
       marginTop: v.jobTitle.marginTop,
-      color: "#475569",
+      color: v.jobTitle.color ?? v.header.subtleColor ?? "#475569",
       textAlign: v.header.textAlign,
+      textTransform: v.jobTitle.uppercase ? "uppercase" : "none",
+      letterSpacing: v.jobTitle.letterSpacing ?? 0,
     },
     contact: {
       fontSize: v.contact.fontSize,
       marginTop: v.contact.marginTop,
-      color: "#475569",
+      color: v.header.subtleColor ?? "#475569",
       textAlign: v.header.textAlign,
     },
     section: {
       marginBottom: v.sectionGap,
     },
     sectionTitle: {
-      fontSize: v.sectionTitle.fontSize,
-      fontFamily: v.sectionTitle.fontFamily,
-      textTransform: v.sectionTitle.uppercase ? "uppercase" : "none",
-      letterSpacing: v.sectionTitle.letterSpacing,
-      marginBottom: v.sectionTitle.marginBottom,
-      paddingBottom: v.sectionTitle.borderBottom ? 2 : 0,
-      borderBottomWidth: v.sectionTitle.borderBottom ? 1 : 0,
-      borderBottomColor: accent ?? "#94a3b8",
-      color: accent ?? "#1e293b",
+      fontSize: t.fontSize,
+      fontFamily: t.fontFamily,
+      textTransform: t.uppercase ? "uppercase" : "none",
+      letterSpacing: t.letterSpacing,
+      marginBottom: t.marginBottom,
+      textAlign: t.align ?? "left",
+      paddingTop: t.paddingVertical ?? 0,
+      paddingBottom: t.paddingVertical ?? (t.borderBottom ? 2 : 0),
+      paddingLeft: t.paddingHorizontal ?? 0,
+      paddingRight: t.paddingHorizontal ?? 0,
+      borderBottomWidth: t.borderBottom ? (t.borderWidth ?? 1) : 0,
+      borderTopWidth: t.borderTop ? (t.borderWidth ?? 1) : 0,
+      borderLeftWidth: t.borderLeft ?? 0,
+      borderColor: t.borderColor ?? accent ?? "#94a3b8",
+      ...(t.background ? { backgroundColor: t.background } : {}),
+      color: t.color ?? accent ?? "#1e293b",
     },
     itemRow: {
       flexDirection: "row",
@@ -92,7 +113,10 @@ function createStyles(v: PdfVariant) {
     itemDate: {
       fontSize: v.itemDate.fontSize,
       fontFamily: v.itemDate.fontFamily,
-      color: "#64748b",
+      color: v.itemDate.color ?? "#64748b",
+      ...(v.itemDate.background
+        ? { backgroundColor: v.itemDate.background, paddingHorizontal: 3, paddingVertical: 1, borderRadius: 2 }
+        : {}),
     },
     itemSubtitle: {
       fontSize: v.itemSubtitle.fontSize,

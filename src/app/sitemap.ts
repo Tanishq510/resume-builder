@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { catalog } from "@/lib/templateCatalog";
 
 const SITE_URL = "https://createfreeresume.com";
 
@@ -12,9 +13,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/templates`,
-      lastModified: "2026-12-05",
+      lastModified: "2026-12-10",
       changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    ...catalog.map((t) => ({
+      url: `${SITE_URL}/templates/${t.slug}`,
+      lastModified: "2026-12-10",
+      changeFrequency: "monthly" as const,
       priority: 0.8,
+    })),
+    {
+      url: `${SITE_URL}/templates/examples`,
+      lastModified: "2026-12-10",
+      changeFrequency: "monthly",
+      priority: 0.6,
     },
     {
       url: `${SITE_URL}/about`,
