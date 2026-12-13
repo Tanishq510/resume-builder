@@ -9,7 +9,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthTransitionOverlay } from "@/components/auth/AuthTransitionOverlay";
 import { useResumeStore } from "@/store/resumeStore";
 import { createClient } from "@/lib/supabase/client";
-import { isPricingEnabled } from "@/lib/billing/plans";
+import { isPaidFeaturesLive } from "@/lib/billing/plans";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -185,7 +185,7 @@ export function UserMenu() {
           >
             <MyResumesLabel />
           </Link>
-          {isPricingEnabled() && (
+          {isPaidFeaturesLive() && (
             <Link
               href="/pricing"
               role="menuitem"

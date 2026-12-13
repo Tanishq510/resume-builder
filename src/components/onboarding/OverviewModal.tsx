@@ -34,11 +34,12 @@ export function OverviewModal({
             id="overview-title"
             className="text-lg font-semibold text-slate-900"
           >
-            Welcome to the Free Resume Builder
+            Welcome to createfreeresume.com
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            A free, ATS-friendly resume builder — no account, no paywall,
-            saved automatically in your browser.
+            An ATS-friendly resume builder. Building and downloading are
+            free, with no account needed, and your work is saved
+            automatically in your browser.
           </p>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { StaticPageShell } from "@/components/StaticPageShell";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Why this free resume builder exists, how it approaches ATS-friendly formatting, and how it handles your data.",
+    "Why createfreeresume.com exists, how it approaches ATS-friendly formatting, and how it handles your data.",
   alternates: {
     canonical: "/about",
   },
@@ -39,27 +39,36 @@ export default function AboutPage() {
           </li>
           <li>
             <span className="font-medium text-slate-900">
-              Genuinely free, no account.
+              Free to build and download.
             </span>{" "}
             There&apos;s no signup wall, no paywalled download, and no
             watermark. You shouldn&apos;t have to hand over an email address
-            to write a resume.
+            to write a resume. Optional AI tools are on{" "}
+            <Link href="/pricing" className="text-slate-900 underline">
+              paid plans
+            </Link>
+            .
           </li>
           <li>
             <span className="font-medium text-slate-900">
-              Privacy by design.
+              Your data stays yours.
             </span>{" "}
-            There&apos;s no backend server collecting your information. Your
-            resume data is stored locally in your browser and generated
-            into a PDF entirely on your own device.
+            Without an account, your resume is stored in your browser and
+            the PDF is made on your own device. Sign in only if you want to
+            save resumes online; the{" "}
+            <Link href="/privacy" className="text-slate-900 underline">
+              Privacy Policy
+            </Link>{" "}
+            explains exactly what&apos;s stored.
           </li>
           <li>
             <span className="font-medium text-slate-900">
               You write the content.
             </span>{" "}
-            This tool deliberately doesn&apos;t generate resume text with
-            AI. It handles structure and formatting; the words — and the
-            judgment about what to highlight — stay yours.
+            The builder handles structure and formatting; the words, and
+            the judgment about what to highlight, stay yours. The optional
+            AI tools critique your resume and suggest edits for a job
+            description, and you review every suggestion before using it.
           </li>
         </ul>
       </section>
@@ -72,8 +81,8 @@ export default function AboutPage() {
           Build a resume from scratch, or upload an existing PDF, DOCX, TXT,
           or MD resume and let the tool prefill your contact details,
           experience, education, skills, and projects automatically. Reorder
-          sections with drag and drop, switch between a handful of
-          ATS-tested templates, and download a polished PDF whenever
+          sections with drag and drop, switch between ATS-friendly
+          templates, and download a polished PDF whenever
           you&apos;re ready — as many times as you like.
         </p>
       </section>

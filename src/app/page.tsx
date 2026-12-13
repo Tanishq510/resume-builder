@@ -121,7 +121,7 @@ function Steps() {
       <li className="flex flex-col rounded-3xl border border-rule bg-white p-6">
         <span className="marker self-start text-sm font-bold text-ink">Step 4</span>
         <h3 className="mt-3 text-xl font-bold tracking-tight text-ink">Download a PDF</h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">Real text that tracking systems can read. No watermark, no paywall.</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">Real text that tracking systems can read. No watermark, and downloading is always free.</p>
         <div className={`${STEP_VISUAL} flex-col items-stretch justify-center gap-2`} aria-hidden>
           <div className="flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-white">
             <Download size={16} /> Download PDF
@@ -275,8 +275,12 @@ export default function Home() {
               <FileText size={22} className="text-ink" aria-hidden />
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-ink">Compared with Indeed, LinkedIn and Zety</h2>
               <p className="mt-3 leading-relaxed text-ink-soft">
-                There is no account to create and no premium tier in front of your download. Export your LinkedIn
-                profile as a PDF, import it here, and pick up where it left off.
+                There is no account to create and nothing to pay before you download. Building and downloading
+                is free forever; optional AI tools are on{" "}
+                <Link href="/pricing" className="font-semibold text-ink underline underline-offset-2">
+                  paid plans
+                </Link>
+                . Export your LinkedIn profile as a PDF, import it here, and pick up where it left off.
               </p>
             </div>
           </div>
