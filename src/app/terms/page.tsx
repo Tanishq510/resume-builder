@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StaticPageShell } from "@/components/StaticPageShell";
-import { TodoReview } from "@/components/TodoReview";
 import { FAIR_USE } from "@/lib/billing/plans";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
   },
 };
 
-const lastUpdated = "December 13, 2026";
+const lastUpdated = "December 17, 2026";
 
 const h2 = "text-lg font-semibold text-slate-900";
 const link = "font-medium text-slate-900 underline underline-offset-2";
@@ -87,7 +86,8 @@ export default function TermsPage() {
             months, and are charged to your payment method until you cancel.
             You can cancel at any time from Manage billing in the account
             menu; you keep access until the end of the period you&apos;ve
-            paid for.
+            paid for. To avoid the next charge, cancel at least 48 hours
+            before your plan renews.
           </li>
           <li>
             <span className="font-medium text-slate-900">Fair use:</span>{" "}
@@ -102,23 +102,20 @@ export default function TermsPage() {
             otherwise abused.
           </li>
           <li>
-            Refunds and cancellations are covered by the{" "}
+            If we change a subscription&apos;s price, we&apos;ll email
+            subscribers at least 30 days before the change. The new price
+            applies from your first renewal after that notice, and you can
+            cancel before then.
+          </li>
+          <li>You must be at least 18 years old to buy a paid plan.</li>
+          <li>
+            All sales are final, with the exceptions listed in the{" "}
             <Link href="/refund" className={link}>
               Refund and Cancellation Policy
             </Link>
-            .
+            , which also covers cancelling.
           </li>
         </ul>
-        <div className="mt-3">
-          {/* TODO-REVIEW: price-change notice for subscribers. */}
-          <TodoReview title="Price changes for subscribers">
-            <p>
-              If you raise a subscription price, how much notice will
-              existing subscribers get (for example 30 days by email), and
-              does the new price apply from their next renewal?
-            </p>
-          </TodoReview>
-        </div>
       </section>
 
       <section>
@@ -199,20 +196,14 @@ export default function TermsPage() {
 
       <section>
         <h2 className={h2}>Who provides this service</h2>
-        <div className="mt-3">
-          {/* TODO-REVIEW: legal identity and law. Needed before launch. */}
-          <TodoReview title="Seller identity, governing law and minimum age">
-            <ul className="list-disc space-y-1 pl-5">
-              <li>
-                The legal name that runs the site (your full name as an
-                individual, or your business name). It should match what you
-                gave Dodo Payments.
-              </li>
-              <li>The country and state whose law governs these terms, and where disputes are heard.</li>
-              <li>The minimum age to buy a paid plan (for example 18, or younger with a parent&apos;s permission).</li>
-            </ul>
-          </TodoReview>
-        </div>
+        <p className="mt-3">
+          createfreeresume.com is run by Tanishq Joshi, an individual based in
+          Indore, Madhya Pradesh, India.
+        </p>
+        <p className="mt-3">
+          These terms are governed by the laws of India. Any dispute is
+          subject to the courts of Indore, Madhya Pradesh.
+        </p>
       </section>
 
       <section>

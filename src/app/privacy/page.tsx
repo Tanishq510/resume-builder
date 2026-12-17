@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StaticPageShell } from "@/components/StaticPageShell";
-import { TodoReview } from "@/components/TodoReview";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
   },
 };
 
-const lastUpdated = "December 13, 2026";
+const lastUpdated = "December 17, 2026";
 
 const h2 = "text-lg font-semibold text-slate-900";
 const link = "font-medium text-slate-900 underline underline-offset-2";
@@ -148,16 +147,14 @@ export default function PrivacyPage() {
           from the address you sign in with. Depending on where you live, you may also have the right to see,
           correct or get a copy of your data; email us for that too.
         </p>
-        <div className="mt-3">
-          {/* TODO-REVIEW: retention periods are a commitment; decide them. */}
-          <TodoReview title="How long data is kept">
-            <ul className="list-disc space-y-1 pl-5">
-              <li>How soon will you delete an account after someone asks, for example within 30 days?</li>
-              <li>How long are payment records kept after an account is deleted (tax and accounting rules may set a minimum)?</li>
-              <li>How long are AI request records kept?</li>
-            </ul>
-          </TodoReview>
-        </div>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>We delete your account and saved resumes within 30 days of your request.</li>
+          <li>
+            Payment records are kept for as long as tax and accounting laws require, even after an account is
+            deleted.
+          </li>
+          <li>AI request records are deleted automatically after 90 days.</li>
+        </ul>
       </section>
 
       <section>

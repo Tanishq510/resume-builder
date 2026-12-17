@@ -13,7 +13,11 @@ export function pricingFaq(live: boolean): { q: string; a: string }[] {
     },
     {
       q: "How do I cancel a subscription?",
-      a: "Open the account menu and choose Manage billing. You can cancel there at any time. You keep the AI tools until the end of the period you've already paid for, and you won't be charged again.",
+      a: "Open the account menu and choose Manage billing. You can cancel there at any time; to avoid the next charge, cancel at least 48 hours before your plan renews. You keep the AI tools until the end of the period you've already paid for.",
+    },
+    {
+      q: "Can I get a refund?",
+      a: "All sales are final, so there are no refunds for changing your mind or for unused time. We do refund a duplicate charge, a charge made by mistake, or a plan whose AI tools didn't work if we couldn't fix the problem. The Refund and Cancellation Policy has the details.",
     },
     {
       q: "What does fair use mean here?",

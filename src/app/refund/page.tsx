@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StaticPageShell } from "@/components/StaticPageShell";
-import { TodoReview } from "@/components/TodoReview";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Refund and Cancellation Policy",
   description:
-    "How to cancel a Monthly or Quarterly plan, what happens to the 7-Day Pass, and how to ask for a refund on createfreeresume.com.",
+    "All sales on createfreeresume.com are final, with refunds for duplicate or mistaken charges and AI tools that didn't work. How to cancel a Monthly or Quarterly plan.",
   alternates: { canonical: "/refund" },
 };
 
-const lastUpdated = "December 13, 2026";
+const lastUpdated = "December 17, 2026";
 
 const h2 = "text-lg font-semibold text-slate-900";
 const link = "font-medium text-slate-900 underline underline-offset-2";
@@ -48,27 +47,29 @@ export default function RefundPage() {
             Cancelling stops the next renewal. You keep the paid features until the end of the period you&apos;ve
             already paid for, and you won&apos;t be charged again.
           </li>
+          <li>
+            To avoid being charged for the next period, cancel at least 48 hours before your plan renews.
+          </li>
           <li>The 7-Day Pass is a single payment. It doesn&apos;t renew, so there&apos;s nothing to cancel.</li>
         </ul>
       </section>
 
       <section>
         <h2 className={h2}>Refunds</h2>
-        <div className="mt-3">
-          {/* TODO-REVIEW: final refund terms. Don't publish until decided. */}
-          <TodoReview title="Refund window and eligibility">
-            <p>Decide and write the final terms here. Questions to answer:</p>
-            <ul className="list-disc space-y-1 pl-5">
-              <li>How many days after a payment can someone ask for a refund?</li>
-              <li>Does it depend on use, for example only if no AI tools were used?</li>
-              <li>Are renewal payments refundable, or only the first payment?</li>
-              <li>Can a 7-Day Pass be refunded once its 7 days have started?</li>
-              <li>Check that these agree with Dodo Payments&apos; buyer terms, since Dodo is the merchant of record.</li>
-            </ul>
-          </TodoReview>
-        </div>
         <p className="mt-3">
-          If a payment is refunded in full, the paid access it bought ends when the refund goes through.
+          All sales are final. We don&apos;t give refunds for changing your mind or for unused time, including
+          unused days of a 7-Day Pass or the rest of a subscription period after you cancel.
+        </p>
+        <p className="mt-3">We do refund:</p>
+        <ul className="mt-2 list-disc space-y-2 pl-5">
+          <li>a duplicate charge for the same purchase;</li>
+          <li>a charge made by mistake;</li>
+          <li>a plan whose AI tools didn&apos;t work, if we couldn&apos;t fix the problem.</li>
+        </ul>
+        <p className="mt-3">
+          Refunds are issued through Dodo Payments, which as the merchant of record makes the final decision under
+          its buyer terms. If a payment is refunded in full, the paid access it bought ends when the refund goes
+          through.
         </p>
       </section>
 
@@ -79,16 +80,9 @@ export default function RefundPage() {
           <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
             {CONTACT_EMAIL}
           </a>{" "}
-          from the address you used at checkout. Include the order number from your Dodo Payments receipt and a
-          line on why you&apos;re asking. If you were charged twice or something you paid for didn&apos;t work,
-          tell us that too.
+          from the address you used at checkout. Include the order number from your Dodo Payments receipt and what
+          went wrong. We reply within 3 business days.
         </p>
-        <div className="mt-3">
-          {/* TODO-REVIEW: reply time you can actually keep. */}
-          <TodoReview title="Reply time">
-            <p>How quickly will you reply to refund emails, for example within 2 business days?</p>
-          </TodoReview>
-        </div>
       </section>
 
       <section>

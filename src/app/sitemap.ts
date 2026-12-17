@@ -31,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/pricing`,
-      lastModified: "2026-12-13",
+      lastModified: "2026-12-17",
       changeFrequency: "monthly",
       priority: 0.7,
     },
@@ -49,19 +49,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/refund`,
-      lastModified: "2026-12-13",
+      lastModified: "2026-12-17",
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/privacy`,
-      lastModified: "2026-12-13",
+      lastModified: "2026-12-17",
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/terms`,
-      lastModified: "2026-12-13",
+      lastModified: "2026-12-17",
       changeFrequency: "yearly",
       priority: 0.3,
     },
