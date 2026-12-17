@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useResumeStore } from "@/store/resumeStore";
-import { isPricingEnabled, PLANS, type PlanId } from "@/lib/billing/plans";
+import { isPaidFeaturesLive, PLANS, type PlanId } from "@/lib/billing/plans";
 import { TAILOR_LIMITS } from "@/lib/ai/tailorShared";
 import { trackEvent } from "@/lib/analytics";
 import { TailorDialog } from "@/components/ai/TailorDialog";
@@ -14,7 +14,7 @@ import { usePlan } from "@/components/billing/usePlan";
 /** Entry point for "tailor to a job description" in the editor's side column. */
 export function TailorCard() {
   // Build-time flag: the whole feature stays out of production until launch.
-  if (!isPricingEnabled()) return null;
+  if (!isPaidFeaturesLive()) return null;
   return <TailorCardInner />;
 }
 

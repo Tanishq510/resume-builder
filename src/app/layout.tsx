@@ -145,7 +145,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <NavigationFeedback />
         </Suspense>
-        <meta name="apple-mobile-web-app-title" content="Free Resume Builder" />
+        <meta name="apple-mobile-web-app-title" content="createfreeresume.com" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

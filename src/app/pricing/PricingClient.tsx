@@ -2,39 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, FileText, Loader2 } from "lucide-react";
+import { Check, Loader2, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { FullPageLoader } from "@/components/ui/FullPageLoader";
-import { FAIR_USE, PLANS, type PaidPlanId, type PlanId } from "@/lib/billing/plans";
+import { SiteHeader } from "@/components/templates/SiteHeader";
+import { Faq } from "@/components/templates/Faq";
+import { PLAN_ORDER, PLANS, type PaidPlanId, type PlanId } from "@/lib/billing/plans";
 import type { CurrentPlan } from "@/lib/billing/currentPlan";
 import { BUILDER_PATH } from "@/lib/routes";
-
-const FEATURES: Record<PlanId, string[]> = {
-  free: [
-    "Resume builder, every template, PDF download",
-    "Resume score with suggestions",
-  ],
-  weekly: [
-    "Everything in Free",
-    `AI resume roasts, Soft to Hell Fire (${FAIR_USE.weekly.roastsPerWeek} per week)`,
-    `Tailor your resume to a job description (${FAIR_USE.weekly.tailoredResumesPerWeek} per week)`,
-  ],
-  monthly: [
-    "Everything in Free",
-    `AI resume roasts, Soft to Hell Fire (up to ${FAIR_USE.monthly.roastsPerMonth} a month)`,
-    `Job-description tailoring (up to ${FAIR_USE.monthly.tailoredResumesPerMonth} a month)`,
-    "Cancel anytime",
-  ],
-  quarterly: [
-    "Everything in Monthly",
-    "Billed every 3 months",
-    "Cancel anytime",
-  ],
-};
-
-const ORDER: PlanId[] = ["free", "weekly", "monthly", "quarterly"];
-
+import { pricingFaq } from "@/app/pricing/pricingFaq";
 // Fixed locale + suppressHydrationWarning: the server can't know the
 // visitor's locale, and a date mismatch must not break hydration.
 function formatDate(iso: string | null) {
@@ -62,10 +39,13 @@ const NOTICES: Record<string, string> = {
 };
 
 export function PricingClient({
+  live,
   signedIn,
   current,
   notice,
 }: {
+  /** Paid features launched (isPaidFeaturesLive). False: buttons disabled. */
+  live: boolean;
   signedIn: boolean;
   current: CurrentPlan & { canManageBilling: boolean };
   notice: string | null;
@@ -85,6 +65,7 @@ export function PricingClient({
   }, []);
 
   async function buy(plan: PaidPlanId) {
+    if (!live) return;
     setError(null);
     setPending(plan);
     trackEvent("pricing_checkout_click", { plan, signed_in: signedIn });
@@ -128,7 +109,7 @@ export function PricingClient({
   const status = statusLine(current);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-white">
       {/* Leaving for Google or the payment page can take a few seconds on a
           phone; cover the plans so a second tap can't happen and it's clear
           something is on its way. Cleared on errors and on Back (pageshow). */}
@@ -138,108 +119,151 @@ export function PricingClient({
           zIndex="z-[70]"
         />
       )}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 text-slate-900 hover:text-slate-700">
-            <FileText size={20} />
-            <span className="text-sm font-semibold">createfreeresume.com</span>
-          </Link>
-          <Link
-            href={BUILDER_PATH}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Back to builder
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
-        <h1 className="text-center text-3xl font-bold text-slate-900">Plans</h1>
-        <p className="mt-2 text-center text-sm text-slate-500">
-          Prices in USD. Taxes are calculated at checkout.
-        </p>
-
-        {(notice || error || status) && (
-          <div className="mx-auto mt-6 max-w-xl space-y-2">
-            {status && (
-              <p
-                suppressHydrationWarning
-                className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
-              >
-                {status}
-              </p>
-            )}
-            {notice && NOTICES[notice] && (
-              <p className="rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700">
-                {NOTICES[notice]}
-              </p>
-            )}
-            {error && (
-              <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
-                {error}
-              </p>
-            )}
-          </div>
-        )}
-
-        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {ORDER.map((id) => {
-            const plan = PLANS[id];
-            const isCurrent = current.plan === id;
-            const highlight = id === "quarterly";
-            return (
-              <li
-                key={id}
-                className={`flex flex-col rounded-xl border bg-white p-5 shadow-sm ${
-                  highlight ? "border-slate-900" : "border-slate-200"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-slate-900">{plan.name}</h2>
-                  {highlight && (
-                    <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-white">
-                      Best value
-                    </span>
-                  )}
-                </div>
-                <p className="mt-3">
-                  <span className="text-3xl font-bold text-slate-900">${plan.priceUsd}</span>{" "}
-                  <span className="text-sm text-slate-500">{plan.cadence}</span>
-                </p>
-                <p className="mt-1 min-h-[1.25rem] text-xs text-slate-500">{plan.note ?? ""}</p>
-
-                <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-700">
-                  {FEATURES[id].map((f) => (
-                    <li key={f} className="flex gap-2">
-                      <Check size={16} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-5">
-                  <PlanAction
-                    id={id}
-                    isCurrent={isCurrent}
-                    hasSubscription={hasSubscription}
-                    canManageBilling={current.canManageBilling}
-                    pending={pending}
-                    onBuy={buy}
-                  />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-
-        {current.canManageBilling && (
-          <p className="mt-8 text-center text-sm text-slate-500">
-            Invoices, card details and cancellation:{" "}
-            <a href="/api/billing/portal" className="font-medium text-slate-900 underline underline-offset-2">
-              Manage billing
-            </a>
+      <main className="flex-1">
+        <section className="mx-auto max-w-[1200px] px-4 pb-6 pt-12 sm:px-6 sm:pt-16">
+          <h1 className="max-w-2xl text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl">
+            Free to build. Pay only for the AI tools.
+          </h1>
+          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
+            Building a resume, every template and PDF downloads are free forever. The paid plans add Resume
+            Roast and job-description tailoring. Prices are in US dollars; any tax is added at checkout.
           </p>
-        )}
+
+          {!live && (
+            <p
+              data-testid="launch-notice"
+              className="mt-6 max-w-2xl rounded-2xl bg-marker-soft px-5 py-4 text-[15px] leading-relaxed text-marker-ink"
+            >
+              <span className="font-semibold">Paid plans are launching soon.</span>{" "}
+              You can&apos;t buy them yet
+              and nothing is charged. Everything in Free works today.
+            </p>
+          )}
+
+          {(notice || error || status) && (
+            <div className="mt-6 max-w-2xl space-y-2">
+              {status && (
+                <p
+                  suppressHydrationWarning
+                  className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
+                >
+                  {status}
+                </p>
+              )}
+              {notice && NOTICES[notice] && (
+                <p className="rounded-xl border border-rule bg-white px-4 py-2.5 text-sm text-ink-soft">
+                  {NOTICES[notice]}
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+
+        <section aria-label="Plans" className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {PLAN_ORDER.map((id) => {
+              const plan = PLANS[id];
+              const isCurrent = live && current.plan === id;
+              const highlight = id === "quarterly";
+              return (
+                <li
+                  key={id}
+                  data-plan={id}
+                  className={`flex flex-col rounded-3xl bg-white p-6 ${
+                    highlight ? "ring-2 ring-ink" : "ring-1 ring-rule"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-lg font-bold tracking-tight text-ink">{plan.name}</h2>
+                    {highlight && (
+                      <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-semibold text-white">
+                        Best value
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-4 flex items-baseline gap-2">
+                    <span data-testid="price" className="text-[44px] font-bold leading-none tracking-tight text-ink">
+                      ${plan.priceUsd}
+                    </span>
+                    <span className="text-[15px] text-graphite">{plan.cadence}</span>
+                  </p>
+                  <p className="mt-3 text-sm font-medium text-ink">{plan.billing}</p>
+                  <p className="mt-0.5 min-h-[1.25rem] text-sm text-graphite">{plan.note ?? ""}</p>
+
+                  <ul className="mt-5 flex-1 space-y-3 border-t border-rule pt-5 text-[15px] text-ink-soft">
+                    {plan.features.map((f) => (
+                      <li key={f.text} className="flex gap-2.5">
+                        <Check size={17} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden />
+                        <span>
+                          <span className="text-ink">{f.text}</span>
+                          {f.paidAi && !live && (
+                            <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-marker-soft px-2 py-0.5 align-[1px] text-xs font-semibold text-marker-ink">
+                              Launching soon
+                            </span>
+                          )}
+                          {f.detail && <span className="mt-0.5 block text-[13px] text-graphite">{f.detail}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-6">
+                    <PlanAction
+                      id={id}
+                      live={live}
+                      isCurrent={isCurrent}
+                      hasSubscription={live && hasSubscription}
+                      canManageBilling={current.canManageBilling}
+                      pending={pending}
+                      onBuy={buy}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          {live && current.canManageBilling && (
+            <p className="mt-6 text-center text-sm text-graphite">
+              Invoices, card details and cancellation:{" "}
+              <a href="/api/billing/portal" className="font-semibold text-ink underline underline-offset-2">
+                Manage billing
+              </a>
+            </p>
+          )}
+
+          <div className="mt-8 flex flex-col gap-4 rounded-3xl bg-desk p-6 sm:flex-row sm:items-start sm:gap-5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink ring-1 ring-rule">
+              <Lock size={18} aria-hidden />
+            </span>
+            <div className="text-[15px] leading-relaxed text-ink-soft">
+              <p className="font-semibold text-ink">Payments processed securely by Dodo Payments</p>
+              <p className="mt-1">
+                Dodo Payments is the merchant of record: they take the payment, issue the receipt and handle any
+                sales tax. createfreeresume.com never sees or stores your card details.
+              </p>
+              <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                <Link href="/refund" className="font-semibold text-ink underline underline-offset-2">
+                  Refund and cancellation policy
+                </Link>
+                <Link href="/terms" className="font-semibold text-ink underline underline-offset-2">
+                  Terms and conditions
+                </Link>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div className="px-4 py-16 sm:px-6 sm:py-20">
+          <Faq items={pricingFaq(live)} heading="Questions about plans" />
+        </div>
       </main>
     </div>
   );
@@ -247,6 +271,7 @@ export function PricingClient({
 
 function PlanAction({
   id,
+  live,
   isCurrent,
   hasSubscription,
   canManageBilling,
@@ -254,38 +279,45 @@ function PlanAction({
   onBuy,
 }: {
   id: PlanId;
+  live: boolean;
   isCurrent: boolean;
   hasSubscription: boolean;
   canManageBilling: boolean;
   pending: PaidPlanId | null;
   onBuy: (plan: PaidPlanId) => void;
 }) {
-  const base = "flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium";
+  const base =
+    "flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold transition-colors";
+  const quiet = `${base} border border-rule text-ink hover:bg-desk`;
+  const off = `${base} cursor-not-allowed border border-rule bg-desk text-graphite`;
 
   if (id === "free") {
     return (
-      <Link href={BUILDER_PATH} className={`${base} border border-slate-300 text-slate-700 hover:bg-slate-50`}>
+      <Link href={BUILDER_PATH} className={quiet}>
         Start building
       </Link>
+    );
+  }
+  if (!live) {
+    return (
+      <button type="button" disabled aria-disabled="true" className={off}>
+        Launching soon
+      </button>
     );
   }
   // A subscription is switched or cancelled in Dodo's portal, which handles
   // proration and billing dates; buying a second one here would double-bill.
   if (hasSubscription && (id !== "weekly" || isCurrent)) {
     return canManageBilling ? (
-      <a href="/api/billing/portal" className={`${base} border border-slate-300 text-slate-700 hover:bg-slate-50`}>
+      <a href="/api/billing/portal" className={quiet}>
         {isCurrent ? "Manage billing" : "Switch plan"}
       </a>
     ) : (
-      <span className={`${base} border border-slate-200 text-slate-400`}>
-        {isCurrent ? "Current plan" : "Not available"}
-      </span>
+      <span className={off}>{isCurrent ? "Current plan" : "Not available"}</span>
     );
   }
   if (hasSubscription && id === "weekly") {
-    return (
-      <span className={`${base} border border-slate-200 text-slate-400`}>Included in your plan</span>
-    );
+    return <span className={off}>Included in your plan</span>;
   }
 
   const busy = pending === id;
@@ -294,7 +326,7 @@ function PlanAction({
       type="button"
       onClick={() => onBuy(id)}
       disabled={pending !== null}
-      className={`${base} bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-60`}
+      className={`${base} bg-ink text-white hover:bg-ink-soft disabled:opacity-60`}
     >
       {busy && <Loader2 size={15} className="animate-spin" aria-hidden />}
       {busy
@@ -302,7 +334,7 @@ function PlanAction({
         : id === "weekly" && isCurrent
           ? "Add 7 more days"
           : PLANS[id].kind === "one_time"
-            ? "Buy 7-day pass"
+            ? "Buy 7-Day Pass"
             : "Subscribe"}
     </button>
   );

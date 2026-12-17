@@ -9,9 +9,10 @@ import { useInProgressResume } from "@/components/landing/useInProgress";
 const NAV = [
   { href: "/templates", label: "Templates", match: (p: string) => p.startsWith("/templates") },
   { href: "/templates/examples", label: "Sample resumes", match: (p: string) => p === "/templates/examples" },
+  { href: "/pricing", label: "Pricing", match: (p: string) => p === "/pricing" },
 ];
 
-/** Header for the public pages (templates, landing). The builder has its own. */
+/** Header for the public pages (landing, templates, pricing). The builder has its own. */
 export function SiteHeader() {
   const pathname = usePathname() ?? "";
   const draft = useInProgressResume();

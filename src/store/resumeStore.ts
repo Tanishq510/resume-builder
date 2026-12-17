@@ -527,6 +527,15 @@ export const useResumeStore = create<ResumeStore>()(
       storage: createJSONStorage(() => conditionalStorage),
       // Never persist cloud-mode fields; a freshly loaded anonymous session
       // always starts in local mode with no active cloud resume.
+      // An untouched sample belongs to us, not the visitor: always show the
+      // current one, so a browser that cached an older sample (with
+      // different placeholder details) never keeps showing it.
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<ResumeStore>;
+        return saved.isSamplePreview
+          ? { ...current, ...saved, resume: sampleResume }
+          : { ...current, ...saved };
+      },
       partialize: (state) => ({
         resume: state.resume,
         isSamplePreview: state.isSamplePreview,

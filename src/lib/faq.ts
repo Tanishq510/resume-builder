@@ -7,7 +7,7 @@ export const faqItems: FaqItem[] = [
   {
     question: "How do I use a resume builder for free?",
     answer:
-      "Open the tool, fill in your personal details, work experience, education, skills, and projects — or upload an existing resume to prefill those sections automatically. Reorder sections if you need to, pick a template, and check the live preview as you go. When you're happy with the result, click Download PDF. Every step is free, with no account or payment required.",
+      "Open the tool, fill in your personal details, work experience, education, skills, and projects — or upload an existing resume to prefill those sections automatically. Reorder sections if you need to, pick a template, and check the live preview as you go. When you're happy with the result, click Download PDF. Building and downloading is free forever, with no account or payment required. Optional AI tools, Resume Roast and job-description tailoring, are on paid plans.",
   },
   {
     question: "What should you put on a resume?",
