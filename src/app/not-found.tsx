@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FileQuestion, FileText } from "lucide-react";
+import { BUILDER_PATH } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Page Not Found",
@@ -29,7 +30,7 @@ export default function NotFound() {
       </p>
 
       <Link
-        href="/"
+        href={BUILDER_PATH}
         className="mt-8 flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
       >
         Back to the resume builder

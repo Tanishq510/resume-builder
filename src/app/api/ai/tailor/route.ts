@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isPricingEnabled } from "@/lib/billing/plans";
+import { isPaidFeaturesLive } from "@/lib/billing/plans";
 import {
   JD_MAX_CHARS,
   JD_MIN_CHARS,
@@ -51,7 +51,7 @@ function looksLikeResume(r: unknown): r is ResumeData {
 }
 
 export async function POST(request: Request) {
-  if (!isPricingEnabled()) return reply(404, { ok: false, error: "not_found" });
+  if (!isPaidFeaturesLive()) return reply(404, { ok: false, error: "not_found" });
 
   const supabase = await createClient();
   const {

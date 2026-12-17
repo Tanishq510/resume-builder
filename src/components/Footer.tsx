@@ -2,11 +2,16 @@ import Link from "next/link";
 import { FileText } from "lucide-react";
 import { FooterJoke } from "@/components/FooterJoke";
 
+// Rendered by the root layout, so these links are on every page. Payment
+// providers check that pricing, refunds, terms, privacy and contact are all
+// reachable from one consistent place.
 const links = [
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact Us" },
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms & Conditions" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/refund", label: "Refund Policy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/contact", label: "Contact" },
+  { href: "/about", label: "About" },
 ];
 
 export function Footer() {
@@ -17,11 +22,11 @@ export function Footer() {
           <div className="flex items-center gap-2 text-slate-500">
             <FileText size={16} />
             <span>
-              &copy; {new Date().getFullYear()} Free Resume Builder. All
-              rights reserved.
+              &copy; {new Date().getFullYear()} createfreeresume.com. All rights
+              reserved.
             </span>
           </div>
-          <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          <nav aria-label="Site" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {links.map((link) => (
               <Link
                 key={link.href}

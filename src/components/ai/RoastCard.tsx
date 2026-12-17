@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Flame } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useResumeStore } from "@/store/resumeStore";
-import { isPricingEnabled, PLANS, type PlanId } from "@/lib/billing/plans";
+import { isPaidFeaturesLive, PLANS, type PlanId } from "@/lib/billing/plans";
 import {
   ROAST_LIMITS,
   ROAST_MIN_CONTENT_CHARS,
@@ -18,7 +18,7 @@ import { RoastDialog } from "@/components/ai/RoastDialog";
 /** Entry point for "roast my resume" in the editor's side column. Paid plans only. */
 export function RoastCard() {
   // Build-time flag: the whole feature stays out of production until launch.
-  if (!isPricingEnabled()) return null;
+  if (!isPaidFeaturesLive()) return null;
   return <RoastCardInner />;
 }
 

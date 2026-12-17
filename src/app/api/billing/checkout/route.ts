@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { BillingNotConfiguredError, getDodoClient, productIdForPlan } from "@/lib/billing/dodo";
-import { isPaidPlanId, isPricingEnabled } from "@/lib/billing/plans";
+import { isPaidPlanId, isPaidFeaturesLive } from "@/lib/billing/plans";
 
 // Creates a Dodo checkout session for the signed-in user and returns its URL.
 // The user's id goes into the session metadata from the SERVER session, never
@@ -12,7 +12,7 @@ function json(status: number, body: Record<string, unknown>) {
 }
 
 export async function POST(request: Request) {
-  if (!isPricingEnabled()) return json(404, { error: "not_found" });
+  if (!isPaidFeaturesLive()) return json(404, { error: "not_found" });
 
   const supabase = await createClient();
   const {

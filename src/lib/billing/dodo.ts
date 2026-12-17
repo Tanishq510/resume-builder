@@ -1,7 +1,7 @@
 // Server-only: reads secret env vars. Import only from route handlers and
 // server components.
 import DodoPayments from "dodopayments";
-import type { PaidPlanId } from "@/lib/billing/plans";
+import { PAID_PLAN_IDS, PLANS, type PaidPlanId } from "@/lib/billing/plans";
 
 export class BillingNotConfiguredError extends Error {
   constructor(missing: string) {
@@ -10,20 +10,17 @@ export class BillingNotConfiguredError extends Error {
   }
 }
 
-const PRODUCT_ENV: Record<PaidPlanId, string> = {
-  weekly: "DODO_PRODUCT_WEEKLY",
-  monthly: "DODO_PRODUCT_MONTHLY",
-  quarterly: "DODO_PRODUCT_QUARTERLY",
-};
-
+// The env var names come from the plan config (lib/billing/plans.ts), so a
+// plan and its Dodo product are defined in one place.
 export function productIdForPlan(plan: PaidPlanId): string | null {
-  return process.env[PRODUCT_ENV[plan]]?.trim() || null;
+  const envName = PLANS[plan].dodoProductEnv;
+  return (envName && process.env[envName]?.trim()) || null;
 }
 
 /** Maps a Dodo product id back to our plan. Unknown products return null. */
 export function planForProductId(productId: string | null | undefined): PaidPlanId | null {
   if (!productId) return null;
-  for (const plan of Object.keys(PRODUCT_ENV) as PaidPlanId[]) {
+  for (const plan of PAID_PLAN_IDS) {
     if (productIdForPlan(plan) === productId) return plan;
   }
   return null;

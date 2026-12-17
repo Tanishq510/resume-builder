@@ -30,6 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
+      url: `${SITE_URL}/pricing`,
+      lastModified: "2026-12-17",
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${SITE_URL}/about`,
       lastModified: "2026-08-15",
       changeFrequency: "monthly",
@@ -42,14 +48,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
+      url: `${SITE_URL}/refund`,
+      lastModified: "2026-12-17",
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
       url: `${SITE_URL}/privacy`,
-      lastModified: "2026-08-15",
+      lastModified: "2026-12-17",
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/terms`,
-      lastModified: "2026-08-15",
+      lastModified: "2026-12-17",
       changeFrequency: "yearly",
       priority: 0.3,
     },
