@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   },
 };
 
-const lastUpdated = "December 17, 2026";
+const lastUpdated = "December 18, 2026";
 
 const h2 = "text-lg font-semibold text-slate-900";
 const link = "font-medium text-slate-900 underline underline-offset-2";
@@ -153,7 +153,7 @@ export default function PrivacyPage() {
             Payment records are kept for as long as tax and accounting laws require, even after an account is
             deleted.
           </li>
-          <li>AI request records are deleted automatically after 90 days.</li>
+          <li>AI request records are kept with your account and deleted when your account is deleted.</li>
         </ul>
       </section>
 
